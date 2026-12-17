@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JC Science Boss Battle</title>
+<meta name="claude:search" content="A browser quiz game for Junior Cycle Science revision where you fight five bosses: the biological world, the chemical world, the physical world, Earth and space, and the nature of science. Pick the right answer to damage the boss, wrong answers cost you a heart, and the marking-scheme answer is shown after every question. Dark arcade look with drawn monster bosses, like a quiz RPG or trivia battle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14162b;--panel:#1f2240;--panel2:#2a2e55;--ink:#f3f1ff;--mute:#a9acd0;--good:#3ddc84;--bad:#ff5a5f;--gold:#ffd23f;--boss:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.hidden{display:none!important}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+header.top h1{font-size:clamp(26px,5vw,44px);color:var(--gold);text-shadow:3px 3px 0 #000}
+header.top p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.card{background:var(--panel);border-radius:18px;padding:14px;text-align:start;display:flex;flex-direction:column;gap:8px;border:3px solid transparent;transition:transform .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.card svg{width:100%;height:150px}
+.card h3{font-size:20px;color:var(--c)}
+.card .t{color:var(--mute);font-size:14px}
+.card .st{font-weight:800;font-size:14px}
+.intro{background:var(--panel);border-radius:18px;padding:14px 18px;margin-bottom:14px;color:var(--mute)}
+.intro b{color:var(--ink)}
+/* arena */
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+@media(max-width:780px){.arena{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border-radius:18px;padding:14px;position:relative;overflow:hidden}
+.stage svg.boss{width:100%;height:clamp(180px,32vh,300px);display:block}
+.bossname{font-size:22px;color:var(--boss)}
+.bar{height:18px;background:#0c0d1c;border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--boss);transition:width .4s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hearts{font-size:24px;letter-spacing:2px;color:var(--bad)}
+.hearts .gone{color:#3a3d63}
+.combo{font-family:Bungee;color:var(--gold)}
+.float{position:absolute;left:50%;top:35%;transform:translateX(-50%);font-family:Bungee;font-size:34px;pointer-events:none;animation:up 1s forwards;text-shadow:2px 2px 0 #000}
+@keyframes up{to{transform:translate(-50%,-70px);opacity:0}}
+#bwrap{position:relative}
+#cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 2px #000)}
+#cracks g{opacity:0;transition:opacity .3s}
+.dmg1 #crk1,.dmg2 #crk1,.dmg2 #crk2{opacity:.9}
+.hurt svg.boss{animation:hurt .55s}
+@keyframes hurt{0%{filter:brightness(3) saturate(0)}12%{transform:translate(-16px,6px) rotate(-7deg) scale(.9,1.08)}25%{filter:sepia(1) saturate(8) hue-rotate(-40deg)}38%{transform:translate(14px,-4px) rotate(6deg) scale(1.05,.95)}60%{transform:translate(-6px,0) rotate(-2deg);filter:none}100%{transform:none}}
+.lunge svg.boss{animation:lunge .5s}
+@keyframes lunge{35%{transform:scale(1.22) translateY(16px)}70%{transform:scale(.97)}}
+.ko svg.boss{animation:ko 1.1s forwards}
+@keyframes ko{25%{transform:scale(1.12) rotate(-8deg);filter:brightness(3)}100%{transform:scale(.15) rotate(220deg);opacity:0}}
+.low svg.boss{filter:saturate(.55) brightness(.85)}
+.slash{position:absolute;left:12%;top:48%;width:76%;height:9px;border-radius:5px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 20px #fff;transform:rotate(-24deg) scaleX(0);animation:slash .4s ease-out forwards;pointer-events:none}
+.slash.b{transform:rotate(24deg) scaleX(0);animation-name:slash2;animation-delay:.08s}
+@keyframes slash{50%{transform:rotate(-24deg) scaleX(1);opacity:1}100%{transform:rotate(-24deg) scaleX(1.1);opacity:0}}
+@keyframes slash2{50%{transform:rotate(24deg) scaleX(1);opacity:1}100%{transform:rotate(24deg) scaleX(1.1);opacity:0}}
+.spark{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5px;border-radius:50%;background:var(--c);pointer-events:none;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.stage.quake{animation:quake .35s}
+@keyframes quake{25%{transform:translate(4px,-3px)}50%{transform:translate(-4px,3px)}75%{transform:translate(3px,2px)}}
+.bar i.flashbar{animation:fb .4s}
+@keyframes fb{30%{background:#fff}}
+.score{font-family:Bungee;font-size:24px;color:var(--gold)}
+.scorerow{margin-top:4px}
+.big{font-size:52px!important}
+.float.sc{left:auto;right:14px;top:auto;bottom:44px;transform:none;font-size:20px;color:var(--gold);animation:up2 1s forwards}
+@keyframes up2{to{transform:translateY(-40px);opacity:0}}
+.hit{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-3deg)}40%{transform:translateX(10px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.flash{animation:flash .5s}
+@keyframes flash{30%{background:#5a1420}}
+.idle{animation:bob 2.6s ease-in-out infinite;transform-origin:center}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.qbox{background:var(--panel);border-radius:18px;padding:16px}
+.qmeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.q{font-size:19px;font-weight:800;margin:10px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{background:var(--panel2);text-align:start;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not(:disabled){background:#363b6e}
+.opt kbd{font-family:Bungee;color:var(--boss);flex:none}
+.opt.right{background:#155c3a;outline:2px solid var(--good)}
+.opt.wrong{background:#6a1d28;outline:2px solid var(--bad)}
+.opt:disabled{cursor:default}
+.pic svg,.graph{width:100%;display:block;border-radius:12px;background:#fbfaf4}
+.pic svg{max-height:240px;margin-bottom:6px}
+#pgraph{touch-action:manipulation;cursor:crosshair;margin-top:8px}
+.plot table{border-collapse:collapse;font-size:14px;margin-top:4px}
+.plot th,.plot td{border:1px solid #3a3d63;padding:4px 10px;text-align:center}
+.plot th{text-align:start;color:var(--mute);font-weight:700}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.pin{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pin label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);width:92px}
+.pin input{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #3a3d63;background:#0f1124;color:var(--ink);min-height:40px}
+#check h2{font-size:26px;margin:18px 0 8px}
+.cq{background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:10px}
+.cq .q{font-size:17px;margin:4px 0 8px}
+.cq ol{margin:0 0 8px;padding-inline-start:22px}
+.cq li.ok{color:var(--good);font-weight:800}
+.cq .pic svg,.cq .graph{max-width:420px}
+.namebar{align-items:center}
+.namebar label{color:var(--mute);font-weight:700}
+.namebar input{font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid #3a3d63;background:#0f1124;color:var(--ink);min-height:44px;width:min(100%,260px)}
+#board table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden;margin-top:10px}
+#board th,#board td{padding:10px 12px;text-align:start;border-bottom:1px solid #2f3360}
+#board th{color:var(--mute);font-size:14px}
+#board td.n{font-family:Bungee;color:var(--gold)}
+#board tr:first-child+tr td.n{font-size:20px}
+.pups{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pu{background:#0f1124;border:2px solid var(--gold);color:var(--gold);font-family:Bungee;font-size:14px;padding:0 14px}
+.pu:disabled{opacity:.3;cursor:default}
+.opt.gone{opacity:.25}
+#weakbtn:disabled{opacity:.5;cursor:default}
+.ms{margin-top:14px;background:#0f1124;border-left:5px solid var(--gold);border-radius:10px;padding:12px 14px}
+.ms h4{margin:0 0 4px;font-family:Bungee;font-weight:400;color:var(--gold);font-size:15px}
+.ms p{margin:0}
+.src{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+.guess{color:#ffb86b}
+.btn{background:var(--boss);color:#14162b;font-weight:800;padding:0 22px}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.end{background:var(--panel);border-radius:18px;padding:20px;text-align:center}
+.end h2{font-size:clamp(30px,6vw,50px);margin-bottom:8px}
+.end .actions{justify-content:center}
+.review{text-align:start;margin-top:16px}
+.review div{background:#0f1124;border-radius:10px;padding:10px 12px;margin-top:8px}
+.review b{display:block}
+footer{color:var(--mute);font-size:13px;margin-top:20px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div><h1>JC Science Boss Battle</h1><p>Junior Cycle Science · SEC exam revision</p></div>
+  <button class="btn alt hidden" id="back">← All bosses</button>
+</header>
+
+<section id="menu">
+  <div class="intro"><b>How it works:</b> pick a boss. Every right answer hits the boss and scores points: answer fast for a speed bonus, and get 3 in a row for a combo multiplier. Every wrong answer costs you a heart, and you have 5. After each question you see the marking-scheme answer, so read it before you move on. Each boss has a graph challenge: plot the data, then answer questions about your graph. Each fight you get one 50/50 (removes two wrong answers) and one Heal (gets a heart back). Questions you get wrong are saved for weak-spot mode. Keys 1 to 4 pick an answer, Enter goes on.</div>
+  <div class="grid" id="bosses"></div>
+  <div class="actions"><button class="btn" id="weakbtn" style="background:#ff5a5f"></button></div>
+  <div class="actions namebar"><label for="pname">Your name</label><input id="pname" maxlength="24" placeholder="Type a nickname" autocomplete="nickname"></div>
+  <div class="actions"><button class="btn alt" id="checkbtn">Check all the questions and answers</button><button class="btn hidden" id="lbbtn">Leaderboard (only you can see this)</button></div>
+</section>
+
+<section id="check" class="hidden"></section>
+<section id="board" class="hidden"></section>
+
+<section id="fight" class="hidden">
+  <div class="arena">
+    <div class="stage" id="stage">
+      <div class="row"><h2 class="bossname" id="bname"></h2><span class="combo" id="combo"></span></div>
+      <div class="bar"><i id="bhp"></i></div>
+      <div id="bwrap"><div id="bsvg"></div><svg id="cracks" viewBox="0 0 300 220"><g id="crk1"><path d="M120 60l18 22-10 14 16 18"/><path d="M138 82l14-6"/></g><g id="crk2"><path d="M190 120l-16 14 8 16-14 20"/><path d="M174 134l-14-4"/><path d="M90 140l16-6 6 14"/></g></svg></div>
+      <div class="row"><span>You</span><span class="hearts" id="hearts"></span></div>
+      <div class="row scorerow"><span>Score</span><span class="score" id="score">0</span></div>
+    </div>
+    <div class="qbox">
+      <div class="qmeta"><span id="qcount"></span><span id="qtopic"></span></div>
+      <div class="pic hidden" id="qpic"></div>
+      <div class="q" id="qtext"></div>
+      <div class="plot hidden" id="plot"><div class="scroll" id="ptable"></div><p class="hint">Tap the graph to place each point (it snaps to the nearest grid line), or type the values.</p><div id="pgraph"></div><div class="pin" id="pinputs"></div><div class="actions"><button class="btn" id="pcheck">Check my graph</button></div></div>
+      <div class="pups" id="pups"><button class="pu" id="pu5050">50/50</button><button class="pu" id="puheal">Heal +♥</button></div>
+      <div class="opts" id="opts"></div>
+      <div class="ms hidden" id="ms"><h4 id="mshead">Marking scheme</h4><p id="mstext"></p><span class="src" id="mssrc"></span></div>
+      <div class="actions"><button class="btn hidden" id="next">Next question →</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="end" class="hidden"><div class="end" id="endbox"></div></section>
+
+<footer>Questions and answers come from the SEC Junior Cycle Science papers and marking schemes for 2022, 2023, 2024 and 2025, matched to the Junior Cycle Science specification. Graph data is taken from those papers. Boss drawings are made for the game. Sources in orange were written for the game, not copied from a marking scheme.</footer>
+</main>
+
+<script>
+{
+const S22='SEC JC Science 2022, marking scheme';
+const S23='SEC JC Science 2023, marking scheme';
+const S24='SEC JC Science 2024, marking scheme';
+const S25='SEC JC Science 2025, marking scheme';
+const SC='Written for this game from the specification, not a marking scheme: check with your notes';
+const eyes=(y=96)=>`<path d="M108 ${y-20}l28 12M192 ${y-20}l-28 12" stroke="#000" stroke-width="7" stroke-linecap="round"/><circle cx="122" cy="${y}" r="12" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="178" cy="${y}" r="12" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="125" cy="${y+2}" r="5"/><circle cx="175" cy="${y+2}" r="5"/>`;
+
+const SVG={
+lung:c=>`<svg viewBox="0 0 300 220"><g class="idle"><path d="M150 18v60" stroke="#000" stroke-width="16" stroke-linecap="round"/><path d="M150 18v60" stroke="#ffb3c1" stroke-width="9" stroke-linecap="round"/><path d="M140 80C110 60 40 70 38 150c-2 50 40 60 70 50 30-10 34-60 32-120z" fill="${c}" stroke="#000" stroke-width="5"/><path d="M160 80c30-20 100-10 102 70 2 50-40 60-70 50-30-10-34-60-32-120z" fill="${c}" stroke="#000" stroke-width="5"/><path d="M140 84l-30 30M160 84l30 30" stroke="#000" stroke-width="4" stroke-linecap="round"/>${eyes(130)}<path d="M128 172q22 14 44 0" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><path d="M134 172l6 10 6-8M154 174l6 10 6-10" fill="#fff" stroke="#000" stroke-width="2"/></g></svg>`,
+flask:c=>`<svg viewBox="0 0 300 220"><g class="idle"><path d="M124 14h52v60l62 112a14 14 0 0 1-12 22H74a14 14 0 0 1-12-22l62-112z" fill="#e8f4ff" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M98 120h104l36 66a14 14 0 0 1-12 22H74a14 14 0 0 1-12-22z" fill="${c}" stroke="#000" stroke-width="4"/><circle cx="110" cy="196" r="6" fill="#fff" opacity=".7"/><circle cx="190" cy="186" r="8" fill="#fff" opacity=".7"/><circle cx="160" cy="70" r="7" fill="${c}" stroke="#000" stroke-width="2"/><circle cx="140" cy="40" r="5" fill="${c}" stroke="#000" stroke-width="2"/>${eyes(150)}<path d="M126 186q24-16 48 0" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><text x="150" y="112" text-anchor="middle" font-family="Bungee" font-size="16" fill="#000">pH 1</text></g></svg>`,
+bolt:c=>`<svg viewBox="0 0 300 220"><g class="idle"><path d="M176 8L70 124h62l-24 90 120-130h-66l32-76z" fill="${c}" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M40 60l20 10M30 110h22M252 140l20 8M248 186l18 14" stroke="${c}" stroke-width="6" stroke-linecap="round"/>${eyes(104)}<path d="M126 150q24-14 48 0" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><text x="150" y="196" text-anchor="middle" font-family="Bungee" font-size="15" fill="#000">V=IR</text></g></svg>`,
+moon:c=>`<svg viewBox="0 0 300 220"><g class="idle"><circle cx="230" cy="40" r="22" fill="#ffd23f" stroke="#000" stroke-width="4"/><path d="M230 8v-4M262 40h4M253 17l3-3M198 40h-4" stroke="#ffd23f" stroke-width="4"/><circle cx="150" cy="118" r="88" fill="${c}" stroke="#000" stroke-width="5"/><path d="M150 30a88 88 0 0 1 0 176a60 88 0 0 0 0-176z" fill="#000" opacity=".35"/><circle cx="96" cy="80" r="12" fill="#000" opacity=".18"/><circle cx="110" cy="170" r="16" fill="#000" opacity=".18"/><circle cx="200" cy="160" r="10" fill="#000" opacity=".18"/>${eyes(112)}<path d="M122 160q28 18 56 0" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><g fill="#fff"><circle cx="28" cy="30" r="3"/><circle cx="40" cy="190" r="3"/><circle cx="270" cy="200" r="3"/></g></g></svg>`,
+lab:c=>`<svg viewBox="0 0 300 220"><g class="idle"><path d="M150 30c-60 0-90 40-90 100 0 30 20 20 30 40l16-20 14 24 15-24 15 24 14-24 16 20c10-20 30-10 30-40 0-60-30-100-90-100z" fill="${c}" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M84 46L60 10l40 22M216 46l24-36-40 22" fill="${c}" stroke="#000" stroke-width="5" stroke-linejoin="round"/><circle cx="122" cy="96" r="20" fill="none" stroke="#000" stroke-width="4"/><circle cx="178" cy="96" r="20" fill="none" stroke="#000" stroke-width="4"/><path d="M142 96h16" stroke="#000" stroke-width="4"/>${eyes(98).replace(/<path[^>]*>/,'')}<path d="M126 140q24 14 48 0" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><path d="M136 142l5 12 5-10M154 144l5 10 5-12" fill="#fff" stroke="#000" stroke-width="2"/><text x="150" y="212" text-anchor="middle" font-family="Bungee" font-size="14" fill="#fff">IV · DV · CV</text></g></svg>`,
+weak:c=>`<svg viewBox="0 0 300 220"><g class="idle"><path d="M80 200V100a70 70 0 0 1 140 0v100l-23-18-23 18-24-18-24 18-23-18z" fill="${c}" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M118 92l26 12M182 92l-26 12" stroke="#000" stroke-width="7" stroke-linecap="round"/><circle cx="128" cy="116" r="11" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="172" cy="116" r="11" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="130" cy="118" r="5"/><circle cx="170" cy="118" r="5"/><path d="M126 152q24-14 48 0" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><text x="150" y="62" text-anchor="middle" font-family="Bungee" font-size="34" fill="#000">✗</text></g></svg>`
+};
+
+const BOSSES=[
+{id:'bio',name:'The Alveoli Abomination',topic:'Biological world',color:'#ff6b8b',art:'lung',tag:'Breathes in. Never breathes out.',qs:[
+['In the human breathing system, where does gas exchange take place?',['Alveolus','Trachea','Bronchus','Diaphragm'],'Alveolus (the tiny air sacs in the lung).',S25+', Q8'],
+['Which part of the breathing system is the sheet of muscle below the lungs?',['Diaphragm','Trachea','Alveolus','Bronchus'],'Diaphragm.',S25+', Q8'],
+['The trachea divides into two tubes, one going to each lung. What is each tube called?',['Bronchus','Alveolus','Oesophagus','Diaphragm'],'Bronchus.',S25+', Q8'],
+['In a bell jar model of the breathing system, what happens to the balloons (lungs) when the rubber sheet (diaphragm) is pulled down?',['They inflate','They deflate','They burst','Nothing happens'],'Inflate.',S23+', Q15(b)'],
+['Why does the air we breathe in contain the same amount of nitrogen as the air we breathe out?',['Nitrogen is not used: it does not move into the blood','Nitrogen is made in the lungs','Nitrogen is used in respiration','Nitrogen is breathed out as carbon dioxide'],'Not used / does not move into the blood / has poor (low) solubility in blood.',S23+', Q15(d)(ii)'],
+['Why does the air we breathe in contain more oxygen than the air we breathe out?',['Oxygen moves from the lungs into the blood and is used up in respiration','Oxygen is turned into nitrogen','The lungs make carbon dioxide from nothing','We breathe in faster than we breathe out'],'Moves from lungs into blood / used up during respiration.',S23+', Q15(d)(i)'],
+['Arteries have thicker walls than veins. Why?',['The blood in arteries is under higher pressure','Arteries carry less blood','Arteries carry deoxygenated blood','Veins have valves instead'],'Blood under greater or higher pressure.',S22+', Q10(b)'],
+['Where in the cell does photosynthesis take place?',['Chloroplast','Mitochondrion','Nucleus','Cell wall'],'Chloroplast.',S25+', Q14(b)(i)'],
+['Where in the cell does respiration take place?',['Mitochondrion','Chloroplast','Cell wall','Vacuole'],'Mitochondrion.',S25+', Q14(b)(ii)'],
+['Glucose reacts with which gas in the mitochondrion during respiration?',['Oxygen','Carbon dioxide','Nitrogen','Hydrogen'],'Oxygen.',S25+', Q14(b)(iii)'],
+['Complete the word equation for photosynthesis: carbon dioxide + ____ → glucose + ____',['Water; oxygen','Oxygen; water','Glucose; carbon dioxide','Nitrogen; oxygen'],'Water / H₂O and oxygen / O₂.',S23+', Q11(b)(ii)'],
+['Name the green chemical in plants that allows photosynthesis to happen.',['Chlorophyll','Haemoglobin','Glucose','Starch'],'Chlorophyll.',S23+', Q11(b)(iii)'],
+['Why does the rate of respiration stay roughly constant over 24 hours, while photosynthesis does not?',['Respiration does not depend on light; photosynthesis does','Respiration only happens at night','Photosynthesis stops when it is warm','Respiration needs light to happen'],'Respiration is light independent, photosynthesis is light dependent.',S25+', Q14(f)(iii)'],
+['Which part of a cell controls the movement of substances in and out?',['Cell membrane','Cell wall','Cytoplasm','Nucleus'],'(Cell) membrane.',S23+', Q1(b)'],
+['Which cell part is found in plant cells only (from this list)?',['Cell wall','Cell membrane','Cytoplasm','Nucleus'],'(Cell) wall.',S23+', Q1(b)'],
+['What is the name for all the material inside a cell, except the nucleus?',['Cytoplasm','Cell membrane','Chromosome','Cell wall'],'Cytoplasm.',S23+', Q1(b)'],
+['A human brain cell has 46 chromosomes. How many are in a human sperm cell?',['23','46','69','92'],'23.',S22+', Q12(c)'],
+['A sperm with 23 chromosomes fertilises an egg. How many chromosomes are in the zygote?',['46','23','69','92'],'46.',S22+', Q12(d)'],
+['Pea plants: T (tall) is dominant to t (dwarf). Two Tt plants are crossed. What is the ratio of tall to dwarf offspring?',['3:1','1:3','1:1','2:1'],'3:1 (offspring TT, Tt, Tt, tt).',S24+', Q6(a)'],
+['Dogs: B (black) is dominant to b (white). A Bb male is crossed with a bb female. What is the probability of a black puppy?',['50%','25%','75%','100%'],'50% (offspring Bb or bb).',S22+', Q12(e)(ii)'],
+['Dogs: B (black) is dominant to b (white). A BB male is crossed with a bb female. What is the probability of a black puppy?',['100%','50%','25%','0%'],'100% (every puppy is Bb).',S22+', Q12(e)(iii)'],
+['Which statement about natural selection is FALSE?',['Natural selection involves survival of the weakest','Evolution involves genetic mutations','Natural selection is based on competition','Organisms can adapt to suit their environment'],'Survival of the weakest is false. Mutations and competition are both true.',S22+', Q4(a)'],
+['Where is the female sex cell (egg) produced?',['Ovary','Uterus','Fallopian tube','Testis'],'Ovary.',S23+', Q2(a)'],
+['Where does fertilisation usually occur?',['Fallopian tube','Uterus','Ovary','Sperm duct'],'Fallopian tube.',S23+', Q2(c)'],
+['Where does the foetus develop during pregnancy?',['Uterus','Fallopian tube','Ovary','Testis'],'Uterus.',S23+', Q2(d)'],
+['Where are sperm produced?',['Testis','Sperm duct','Uterus','Ovary'],'Testis.',S23+', Q2(b)'],
+['Food chain: grass → snail → blackbird → fox. Which is the secondary consumer?',['Blackbird','Snail','Fox','Grass'],'Blackbird.',S24+', Q1(b)'],
+['What energy conversion happens when grass uses sunlight to make food?',['Solar energy to chemical energy','Chemical energy to kinetic energy','Heat energy to kinetic energy','Sound energy to chemical energy'],'Solar energy to chemical energy.',S24+', Q1(c)'],
+['Why do food chains rarely have more than four trophic levels?',['A large amount of energy is lost at each level, so little is left','Predators eat too much','There are not enough producers on Earth','Animals stop reproducing'],'(Large amount of) energy lost (at each trophic level) / little energy remains (after four trophic levels).',S24+', Q1(e)'],
+['Cress makes oxygen for silkworms, and silkworms make carbon dioxide for cress. What is this relationship called?',['Interdependence','Competition','Adaptation','Evolution'],'Interdependence.',S24+', Q13(f)(i)'],
+['In the carbon cycle, how do plants and animals add carbon to the soil?',['Decay / decomposition when they die','Photosynthesis','Combustion','Evaporation'],'Decay / decomposition.',S23+', Q11(c)'],
+['Which part of the digestive system absorbs water from fully digested matter?',['Large intestine','Small intestine','Stomach','Oesophagus'],'Large intestine.',S22+', Q14(h)(iii)'],
+['Which part of the digestive system secretes hydrochloric acid to kill bacteria in food?',['Stomach','Small intestine','Large intestine','Liver'],'Stomach.',S22+', Q14(h)(iii)'],
+['Which part of the digestive system absorbs fully digested food into the bloodstream?',['Small intestine','Large intestine','Stomach','Rectum'],'Small intestine.',S22+', Q14(h)(iii)'],
+['A digestive disorder flattens the villi in the small intestine. Why might the person be under-nourished?',['Less surface area, so fewer nutrients are absorbed into the blood','The stomach makes less acid','Food moves too slowly','The liver stops working'],'No (smaller) villi // less (surface) area.',S25+', Q12(b)'],
+['According to the 2025 chart, what happens to biodiversity as global temperatures rise?',['Biodiversity decreases','Biodiversity increases','Biodiversity stays the same','Only plant biodiversity changes'],'As (global) temperatures increase, variety of life (biodiversity) decreases.',S25+', Q7(b)'],
+['What does the term biological mean?',['Living','Chemical','Physical','Man-made'],'Living.',S25+', Q14(a)']
+]},
+{id:'chem',name:'The Acid Kraken',topic:'Chemical world',color:'#7bd389',art:'flask',tag:'pH 1. Corrodes your confidence.',qs:[
+['Sublimation and desublimation are changes of state. Are they physical or chemical changes?',['Physical: no new substance is formed','Chemical: a new substance is formed','Chemical: energy is involved','Physical: the mass changes'],'Physical. Justify: no new substance formed / no change in (chemical) composition. Accept: can be reversed.',S25+', Q2(b)'],
+['When a solid is heated and turns into a liquid, this change of state is called…',['Melting','Evaporation','Condensation','Sublimation'],'Melting.',S23+', Q4'],
+['When electricity is passed through water, it splits into hydrogen and oxygen. What type of change is this?',['Chemical','Physical','Conservation','Evaporation'],'Chemical.',S23+', Q4'],
+['When water freezes, the mass of ice equals the mass of water. This is an example of…',['Conservation of mass','A chemical change','Evaporation','Density'],'Conservation (of mass).',S23+', Q4'],
+['In which state does a substance have a fixed volume AND a fixed shape?',['Solid','Liquid','Gas','All three'],'Solid.',S24+', Q16(b)'],
+['In which state does a substance have a fixed volume but a variable shape?',['Liquid','Solid','Gas','None'],'Liquid.',S24+', Q16(c)'],
+['What happens to the particles in a substance as its temperature increases?',['Their energy increases and they move further apart','Their energy increases and they move closer together','Their energy decreases and they move further apart','Their energy decreases and they move closer together'],'The energy of the particles increases and they move further apart.',S24+', Q16(g)'],
+['How could you change a gas back into a liquid?',['Cool it (condense it)','Heat it','Add more gas','Shake it'],'Cool / condense / increase pressure.',S24+', Q16(h)'],
+['A reaction that takes IN heat is called…',['Endothermic','Exothermic','Neutralisation','Combustion'],'Endothermic.',S23+', Q3(b)'],
+['Which statement about activation energy is true?',['A low activation energy gives a fast reaction','A low activation energy gives a slow reaction','Activation energy is the heat given out','Activation energy only applies to physical changes'],'A low activation energy results in a reaction which will be fast.',S25+', Q10(d)'],
+['In Bohr’s model, which particle orbits the nucleus and has a negative charge?',['Electron','Proton','Neutron','Nucleus'],'Electron.',S25+', Q5(a)(i)'],
+['Which particle is in the nucleus and has no charge?',['Neutron','Proton','Electron','Ion'],'Neutron.',S25+', Q5(a)(ii)'],
+['Compare the charge of a proton and a neutron.',['Proton is positive; neutron has no charge','Proton is negative; neutron is positive','Both are positive','Both have no charge'],'Proton: positive or +1; Neutron: neutral or 0 or no charge.',S23+', Q10(a)(ii)'],
+['Why is Bohr’s model of the atom called a “planetary model”?',['Electrons orbit the nucleus like planets orbit the Sun','The atom is as big as a planet','The nucleus is made of rock','Atoms were discovered by astronomers'],'(Electrons orbit the nucleus) like planets orbit the Sun.',S25+', Q5(a)(iii)'],
+['Nitrogen reacts with hydrogen. What is the formula of the compound formed?',['NH₃','N₂H','NH','NH₄'],'NH₃.',S25+', Q5(b)(ii)'],
+['What is the formula of potassium chloride?',['KCl','KCl₂','K₂Cl','PCl'],'KCl (ratio 1:1).',S23+', Q9(a)'],
+['What is the formula of hydrogen sulfide?',['H₂S','HS','HS₂','H₂SO₄'],'H₂S (ratio 2:1).',S23+', Q9(a)'],
+['What is the formula of aluminium oxide?',['Al₂O₃','AlO','Al₃O₂','AlO₂'],'Al₂O₃ (ratio 2:3).',S23+', Q9(a)'],
+['Element X has 4 electrons in its outer shell (carbon). How many hydrogen atoms bond to one atom of X?',['4','1','2','3'],'Carbon or element X has a valency of 4 / needs 4 electrons, so it forms CH₄.',S22+', Q3(d)'],
+['Which is a difference between metals and non-metals?',['Metals conduct electricity; non-metals do not','Non-metals are shiny; metals are dull','Metals have low melting points','Non-metals are malleable'],'Metals conduct electricity or non-metals do not (also: conduct heat, lustrous, malleable, ductile, sonorous, high melting points).',S23+', Q9(b)'],
+['Lemon juice has pH 2, water pH 7 and bleach pH 13. Which is basic?',['Bleach','Lemon juice','Water','None of them'],'Lemon juice: acidic. Water: neutral. Bleach: basic.',S25+', Q6(a)'],
+['A cream with sodium bicarbonate (a base) treats insect stings. Which stings can it treat?',['Acidic stings','Basic stings','Both','Neither'],'Acidic.',S25+', Q6(b)'],
+['Which product is commonly formed when an acid reacts with a base?',['Water','Oxygen','Hydrogen','Carbon'],'Water.',S25+', Q6(c)'],
+['At the start of an experiment, a pH probe is placed in a base. The reading should be…',['Greater than 7','Less than 7','Exactly 7','Exactly 0'],'Greater than 7.',S23+', Q8(c)'],
+['What colour is phenolphthalein indicator in a base?',['Pink','Yellow','Colourless','Red'],'Phenolphthalein: pink. (Litmus: blue. Universal: blue/purple. Methyl orange: yellow/orange.)',S23+', Q8(d)'],
+['Acid S has pH 4.00 and acid T has pH 1.00. Which is more acidic?',['T','S','They are the same','You cannot tell'],'T (lower pH means more acidic).',S22+', Q9(a)'],
+['What is the pH of a neutral solution?',['7','0','1','14'],'7.',S22+', Q9(d)'],
+['Name a laboratory base.',['Sodium hydroxide (NaOH)','Hydrochloric acid (HCl)','Ethanoic acid','Sulfuric acid'],'NaOH (sodium hydroxide) / KOH / Ca(OH)₂.',S22+', Q9(e)'],
+['10 g of sand and 10 g of oil are added to water. The sand sinks. What does this tell you?',['Sand is more dense than water','Sand is less dense than water','Sand dissolves in water','Sand is a liquid'],'Sand // It sank / did not float / at the bottom.',S24+', Q3(a)'],
+['15 g is the most of a compound that dissolves in 50 cm³ of water. What is its solubility?',['0.3 g/cm³','3 g/cm³','0.03 g/cm³','750 g/cm³'],'0.3 (15 ÷ 50).',S22+', Q5(c)'],
+['How could you dissolve a greater mass of a compound in water?',['Increase the temperature or add more water','Stir it less','Cool the water','Use a smaller beaker'],'Add more water (solvent) // increase the temperature.',S22+', Q5(d)'],
+['How could you separate dissolved sugar from water?',['Evaporation or distillation','Filtration','Using a magnet','Decanting'],'Reference to evaporation or distillation.',S22+', Q13(h)'],
+['Two beakers both hold pure water at 20 °C but different amounts. Which property is the same in both?',['Density','Mass','Weight','Volume'],'Density.',S22+', Q5(b)'],
+['What is meant by the melting point of a substance?',['The temperature at which a solid changes to a liquid','The temperature at which a liquid boils','The time it takes to melt','The mass of a melted solid'],'Temperature at which a solid changes to a liquid.',S22+', Q13(a)'],
+['How do you test for oxygen gas?',['It relights a glowing splint','It burns with a pop','It turns limewater milky','It turns litmus red'],'Oxygen relights a glowing splint. (Hydrogen burns with a pop.)',S25+', Q12(f)'],
+['Which pair could be used to make oxygen in the lab?',['Hydrogen peroxide and manganese dioxide','Zinc and hydrochloric acid','Marble chips and hydrochloric acid','Salt and water'],'Hydrogen peroxide (H₂O₂) with manganese dioxide (MnO₂) or catalase.',S25+', Q12(f)'],
+['How do you test for hydrogen gas?',['It burns with a pop','It relights a glowing splint','It turns limewater milky','It smells of eggs'],'Hydrogen burns with a pop.',S25+', Q12(f)']
+]},
+{id:'phys',name:'The Voltage Viper',topic:'Physical world',color:'#ffd23f',art:'bolt',tag:'High resistance to being beaten.',qs:[
+['A football has a mass of 0.4 kg. g = 9.8 m/s². What is its weight?',['3.92 N','0.04 N','39.2 N','3.92 kg'],'3.92 newtons (N). (W = m × g = 0.4 × 9.8)',S25+', Q4(b)'],
+['What is the difference between mass and weight?',['Mass is the amount of matter; weight is the force of gravity on it','They mean the same thing','Weight is the amount of matter; mass is a force','Mass changes on the Moon; weight does not'],'Mass: amount (quantity) of matter. Weight: force acting on an object due to gravity.',S22+', Q15(g)'],
+['An object weighs less on the Moon than on Earth. Why?',['The Moon has a smaller mass than Earth','It is colder on the Moon','The Moon has no atmosphere','The Moon has a smaller radius'],'The Moon has a smaller mass than Earth.',S22+', Q6(e)'],
+['Which word completes it: “Mass is a measure of an object’s resistance to ____.”',['Acceleration','Temperature','Density','Time'],'Acceleration.',S25+', Q9'],
+['Which quantity is the mass per unit volume of an object?',['Density','Weight','Temperature','Acceleration'],'Density.',S25+', Q9'],
+['A car goes from rest to 2.5 m/s in 10 s. What is its acceleration?',['0.25 m/s²','25 m/s²','2.5 m/s²','12.5 m/s²'],'0.25 m/s² (2.5 ÷ 10).',S24+', Q11(a)'],
+['A trolley travels 1.2 m in 8 s. What is its average speed?',['0.15 m/s','9.6 m/s','6.7 m/s','1.5 m/s'],'0.15 m/s (1.2 ÷ 8).',S22+', Q7(a)'],
+['On a speed-time graph, a flat line at 0 m/s means the object is…',['Stationary (not moving)','Accelerating','Moving at constant speed','Decelerating'],'Stationary / not moving.',S23+', Q7(d)'],
+['On a speed-time graph, a line sloping downwards means the object is…',['Decelerating (slowing down)','Speeding up','Stationary','Moving at constant speed'],'Deceleration / slowing down.',S23+', Q7(c)'],
+['A rollercoaster car is pulled up a hill by a cable. Which force does the cable provide?',['Tension','Weight','Friction','Upthrust'],'Arrow 1 tension, arrow 2 friction, arrow 3 weight.',S24+', Q11(b)'],
+['Where on a rollercoaster track does the car have the most potential energy?',['At the highest point','At the lowest point','At the finish','Where it moves fastest'],'(Point) C: it is the highest point on the track.',S24+', Q11(c)'],
+['What is the main energy conversion as a ball falls through the air?',['Potential to kinetic','Kinetic to potential','Chemical to heat','Sound to kinetic'],'Potential to kinetic.',S23+', Q12(f)'],
+['A person bounces on a trampoline. What force pulls them back down?',['Gravity','Friction','Tension','Magnetism'],'Gravity.',S22+', Q15(b)'],
+['Which describes electrical power?',['The rate at which electrical energy is used in a circuit','A force that slows down the current','The rate of flow of charge','The push that drives current'],'The rate at which electrical energy is used in an electric circuit.',S24+', Q9(a)'],
+['A 2300 W kettle runs on 230 V. What current flows?',['10 A','0.1 A','100 A','529 000 A'],'10 A (I = P ÷ V = 2300 ÷ 230).',S24+', Q9(b)'],
+['The kettle has 230 V across it and 10 A flowing. What is its resistance?',['23 Ω','2300 Ω','0.04 Ω','240 Ω'],'23 Ω (R = V ÷ I).',S24+', Q9(c)'],
+['A current of 6 A flows through a resistor with 12 V across it. What is its resistance?',['2 Ω','72 Ω','0.5 Ω','18 Ω'],'2 Ω (12 ÷ 6).',S23+', Q5(c)'],
+['A thermistor has 8 V across it and 0.0004 A through it. What is its resistance?',['20 000 Ω','3 200 Ω','0.0032 Ω','2 000 Ω'],'20 000 Ω or 20 kΩ (8 ÷ 0.0004).',S25+', Q11(d)(ii)'],
+['Which instrument measures current?',['Ammeter','Voltmeter','Ohmmeter','Thermometer'],'Ammeter.',S25+', Q11(c)(i)'],
+['Which instrument measures potential difference (voltage)?',['Voltmeter','Ammeter','Ohmmeter','Stopwatch'],'Voltmeter.',S22+', Q1'],
+['Which instrument measures resistance?',['Ohmmeter','Voltmeter','Ammeter','Graduated cylinder'],'Ohmmeter.',S22+', Q1'],
+['Which graph shows current is proportional to voltage?',['A straight line through the origin','A curve','A horizontal line','A line that starts high and falls'],'Y. Justify: straight line (through the origin).',S23+', Q5(b)'],
+['What happens to a thermistor’s resistance when it is heated from 0 °C to 20 °C?',['It decreases','It increases','It stays the same','It drops to zero'],'Its resistance decreased by 26 kΩ.',S25+', Q11(d)(i)'],
+['True or false: a resistor in series with an LED increases the current in the LED.',['False: it reduces the current','True','True, but only when the switch is open','False: it has no effect at all'],'False.',S25+', Q11(b)'],
+['Three bulbs are in SERIES. Bulb 1 blows. What happens to bulbs 2 and 3?',['They go out','They shine the same','They shine more brightly','They shine less brightly'],'Bulbs 2 and 3 would go out.',S24+', Q5(a)'],
+['Three bulbs are in PARALLEL. Bulb 1 blows. What happens to bulbs 2 and 3?',['They shine with the same brightness as before','They go out','They shine more brightly','They shine less brightly'],'Bulbs 2 and 3 would shine with the same brightness as before.',S24+', Q5(b)'],
+['Three identical bulbs are in series with a 12 V battery. What is the voltage across one bulb?',['4 V','12 V','3 V','0 V'],'4 volts (12 ÷ 3).',S24+', Q5(c)'],
+['Three identical bulbs are in parallel with a 12 V battery. What is the voltage across one bulb?',['12 V','4 V','3 V','36 V'],'12 volts.',S24+', Q5(d)'],
+['In an efficient kettle’s Sankey diagram, which is the biggest output arrow?',['Heat','Sound','Light','Electrical'],'Heat (sound and light are the small arrows).',S24+', Q9(d)'],
+['A rod is 16 cm × 2 cm × 2 cm. What is its total surface area?',['136 cm²','64 cm²','128 cm²','96 cm²'],'Ends 2 × (2 × 2) = 8; sides 4 × (16 × 2) = 128; total 136 cm².',S25+', Q12(a)(ii)'],
+['How is the volume of a box-shaped object calculated?',['Length × width × height','Length + width + height','Mass ÷ density × 2','Length × width'],'Length × width × height.',S25+', Q12(a)(i)'],
+['Which is a renewable source of energy?',['Wind','Coal','Oil','Natural gas'],'Renewable: water, wind, Sun. Non-renewable: coal, oil.',S24+', Q2(a)'],
+['Give one advantage of nuclear power for making electricity.',['It does not produce greenhouse gases','It makes no waste at all','It is renewable like wind','It is cheap to build'],'Low carbon footprint / reliable / efficient / doesn’t produce greenhouse gases.',S23+', Q10(c)'],
+['Rollercoaster hills get lower towards the finish. Why?',['Energy is lost (e.g. to friction), so the car cannot climb as high','The car gets heavier','Gravity increases along the track','The cable pulls harder at the start'],'Valid reason, e.g. energy lost to friction / air resistance.',S24+', Q11(d)'],
+['A person bounces on a trampoline. Where could heat energy come from?',['Friction (or their respiration)','Gravity','Light','Sound'],'Friction / respiration.',S22+', Q15(c)']
+]},
+{id:'space',name:'The Eclipse Leviathan',topic:'Earth and space',color:'#a0a8ff',art:'moon',tag:'Blocks out the Sun. And your marks.',qs:[
+['An eclipse is seen from position A when the Moon is between the Sun and Earth. What type is it?',['A solar eclipse','A lunar eclipse','A partial moon','A comet'],'A solar eclipse was observed from position A.',S25+', Q13(b)'],
+['What phase is the Moon in during a solar eclipse?',['New moon','Full moon','First quarter','Waxing crescent'],'New (moon).',S25+', Q13(c)'],
+['How many times does the Moon go around the Earth each month?',['Once','Twice','Four times','Twelve times'],'One (revolution).',S25+', Q13(e)'],
+['Why don’t total eclipses happen every time the Moon goes around the Earth?',['The Moon’s orbit is tilted, so the Sun, Moon and Earth are not always lined up','The Moon is too small most months','The Sun moves away each month','Clouds block them'],'The Sun, Moon and Earth are not always aligned / the Moon’s orbit is tilted.',S25+', Q13(f)'],
+['Can an eclipse occur on Mercury?',['No: Mercury has no moons','Yes, every month','Yes, but only lunar eclipses','Only during summer'],'False: Mercury has 0 moons.',S25+', Q13(a)'],
+['What causes day and night on Earth?',['The rotation of the Earth on its axis','The Earth orbiting the Sun','The Moon blocking the Sun','The tilt of the Earth'],'The rotation of the Earth (on its axis).',S25+', Q14(f)(ii)'],
+['Why do seasons happen on Earth?',['The tilted Earth moves around the Sun','The tilted Earth spins on its axis','The Moon moves around its axis','There are sunspots on the Sun'],'The tilted Earth moves around the Sun.',S22+', Q11(d)'],
+['When is it summer in the northern hemisphere?',['When the northern hemisphere is tilted towards the Sun','When Earth is closest to the Moon','When the Earth spins faster','When it is tilted away from the Sun'],'Justify: tilted towards the Sun.',S22+', Q11(b)'],
+['Starting at one point in its orbit, where is Earth after 18 months?',['On the opposite side of the Sun','In the same place','A quarter of the way round','Three quarters of the way round'],'Position C: one full orbit (12 months) plus half an orbit (6 months).',S22+', Q11(a)'],
+['How long is the lunar cycle (new moon to new moon)?',['About 1 month','1 day','1 week','1 year'],'1 month.',S22+', Q6(c)'],
+['Why can we see the Moon from Earth?',['It reflects light from the Sun','It makes its own light','It is on fire','It glows from heat inside'],'Reflects light.',S22+', Q6(d)'],
+['Which celestial object consists of burning gas?',['Star','Planet','Moon','Comet'],'Star. (Moon: orbits a planet. Planet: orbits a star.)',S22+', Q2(a)'],
+['During a lunar eclipse, what is the order of the objects?',['Sun, Earth, Moon','Sun, Moon, Earth','Earth, Sun, Moon','Moon, Sun, Earth'],'Star (Sun), planet (Earth), moon in a line: Earth blocks sunlight from the Moon.',S22+', Q2(c)'],
+['What is a galaxy?',['A collection of stars','A planet with moons','The Sun and the objects that orbit it','A cloud of comets'],'Collection of stars.',S23+', Q13(a)(ii)'],
+['What is a solar system?',['The Sun (a star) and the objects that orbit it','A collection of galaxies','A planet and its moons','All the stars we can see'],'Sun // and the objects that orbit it.',S23+', Q13(a)(i)'],
+['What is the name of Mars’ largest moon?',['Phobos','Titan','Europa','Luna'],'Phobos.',S23+', Q13(b)(ii)'],
+['Why does the Sun look small from the gas giant planets?',['They are a very large distance from the Sun','The Sun shrinks','Their atmospheres magnify it','They have many moons'],'Large distance.',S23+', Q13(e)'],
+['Why should you never look at an eclipse without eye protection?',['It can damage your eyes','It is unlucky','The Moon reflects radiation','It makes the eclipse end sooner'],'Any reference to eye damage.',S23+', Q13(c)'],
+['Which property is true of comets but not asteroids?',['They form a tail when they pass through the inner solar system','They orbit the Sun','They are mostly in a belt between Mars and Jupiter','They are made of rock only'],'Comet: contains ice, forms a tail, usually in the outer solar system. Asteroid: mostly in the belt between Mars and Jupiter. Both: orbit the Sun.',S24+', Q7'],
+['Where are most asteroids found?',['In a belt between Mars and Jupiter','Beyond Neptune','Orbiting the Moon','Inside the Sun'],'Asteroid.',S24+', Q7'],
+['What is the name of the model that explains the origin of the universe?',['The Big Bang','Natural selection','Bohr’s model','The carbon cycle'],'Big Bang (theory).',S22+', Q8(a)'],
+['Which is evidence for the Big Bang?',['Galaxies moving apart (red shift)','The phases of the Moon','The seasons','Comet tails'],'Expansion of universe or galaxies (red shift) // cosmic background radiation // hydrogen and helium ratio.',S22+', Q8(a)'],
+['Which is a natural factor affecting Earth’s climate?',['Volcanic eruptions','Burning fossil fuels','Cutting down trees','Driving cars'],'Natural: ocean currents, volcanic eruptions, movement of tectonic plates. Human: cutting down trees, burning fossil fuels.',S25+', Q1'],
+['Where is most of Earth’s carbon stored?',['Rocks','The atmosphere','The ocean','Living things'],'Rocks.',S24+', Q17(a)(ii)'],
+['Carbon moves from fossil fuels into the atmosphere. Which process is this?',['Combustion','Decomposition','Weathering','Dissolving'],'Combustion. (Land plants to soil: decomposition. Limestone to water: weathering.)',S24+', Q17(b)(i)'],
+['Name a biological process (other than decomposition) that adds CO₂ to the atmosphere.',['Respiration','Photosynthesis','Evaporation','Condensation'],'Respiration.',S24+', Q17(b)(ii)'],
+['Venus is called Earth’s twin. Which evidence supports this?',['Similar diameter and similar mass','Same temperature','Same atmosphere','Both have liquid water'],'Similar diameter // similar mass // similar density.',S24+', Q17(c)(i)'],
+['Why is there so much CO₂ in Venus’s atmosphere compared to Earth’s?',['Venus has no liquid water to dissolve the CO₂','Venus is further from the Sun','Venus has more plants','Venus is bigger than Earth'],'No (liquid) water (to dissolve carbon dioxide).',S24+', Q17(c)(ii)'],
+['Which greenhouse gas from agriculture drives climate change?',['Methane','Oxygen','Nitrogen','Hydrogen'],'Methane (CH₄) / carbon dioxide / nitrous oxide.',S22+', Q14(c)(i)'],
+['Which is an environmental concern of rising CO₂ levels?',['Global warming and rising sea levels','More oxygen in the air','The ozone layer gets thicker','Fewer storms'],'Extreme weather / flooding / global warming / species extinction / melting icecaps / rise in sea levels.',S23+', Q11(e)'],
+['Which is NOT renewable?',['Coal','Wind','Sun','Water'],'Coal and oil are non-renewable.',S24+', Q2(a)'],
+['In 2019, what was the world’s e-waste collection rate?',['22.8%','46.9%','1.2%','100%'],'22.8(%). Highest: Europe and North America (46.9%).',S24+', Q10(b)'],
+['Why is it difficult for humans to explore Mars themselves?',['Long distance, no oxygen or water, radiation and cold','Mars has too much gravity','Mars is too close to the Sun','Mars has oceans'],'Long distance // lack of oxygen, water or food // low gravity // radiation // cold // thin atmosphere // high cost.',S23+', Q13(f)'],
+['Give a hazard of space exploration.',['Exposure to radiation','More jobs','New technology','Better weather forecasts'],'Correct hazard, e.g. radiation, cost, space debris. (The others are benefits.)',S22+', Q8(b)']
+]},
+{id:'nos',name:'The Variable Vampire',topic:'Nature of science',color:'#c38bff',art:'lab',tag:'Drains fair tests dry.',qs:[
+['Correct answer 240 cm³. Student 3 got 220, 220, 220. Describe their data.',['Precise but not accurate','Accurate and precise','Neither accurate nor precise','Accurate but not precise'],'Student 3: precise but not accurate.',S24+', Q12(a)'],
+['Correct answer 240 cm³. Student 1 got 220, 210, 230. Describe their data.',['Neither accurate nor precise','Precise but not accurate','Accurate and precise','Accurate only'],'Student 1: neither accurate nor precise.',S24+', Q12(b)'],
+['Correct answer 240 cm³. Student 2 got 240, 240, 240. Describe their data.',['Accurate and precise','Precise but not accurate','Neither accurate nor precise','Accurate only'],'Student 2: both accurate and precise.',S24+', Q12(c)'],
+['Cress is grown in lunar soil and Earth soil. What is the variable the scientists changed?',['The type of soil','The number of seeds','The temperature','The amount of water'],'(Type of) soil.',S24+', Q13(b)'],
+['Why were five cress seeds used instead of one?',['To make the data more reliable','To save time','To change the variable','To make it a chemical change'],'More reliable data.',S24+', Q13(d)'],
+['Which is a suitable hypothesis for the lunar soil investigation?',['Cress seeds grow more slowly in lunar soil than in Earth soil','Cress is green','Lunar soil is grey','Plants need water'],'Valid hypothesis linking both variables (2 marks only if one variable mentioned).',S24+', Q13(a)'],
+['Marble chips react with acid. Students test the effect of chip SIZE. Which variable should be kept constant?',['The temperature of the acid','The size of the marble chips','The volume of gas produced each minute','The loudness of the room'],'Keep constant: concentration of acid, temperature of acid, total mass of chips.',S25+', Q12(d)(i)'],
+['In the marble chip investigation, which variable changed?',['The size of the marble chips','The temperature of the acid','The concentration of acid','The total mass of chips'],'The volume of gas produced each minute / the size of the marble chips.',S25+', Q12(d)(ii)'],
+['On a graph of volume of CO₂ against time, which curve shows the slowest reaction?',['The least steep curve','The steepest curve','The curve that levels off first','The highest curve'],'Justify: less steep.',S25+', Q12(e)(i)'],
+['Which curve on a volume-time graph shows the reaction that finished first?',['The one that levels off first','The least steep one','The longest one','The lowest one'],'Justify: levels off first.',S25+', Q12(e)(ii)'],
+['Name an instrument to measure 2 g of marble chips.',['Balance (scales)','Graduated cylinder','Thermometer','Stopwatch'],'Balance / scales.',S25+', Q12(c)(i)'],
+['Peas are kept in flasks that do not let heat in or out. Why?',['To show that any temperature rise came from the peas','To keep the peas alive','To stop light getting in','To make the peas grow'],'To show that the temperature increase came from the peas.',S25+', Q14(e)(i)'],
+['Live peas warmed up; dead peas did not. What should the student conclude?',['Respiration happened in the live peas but not in the dead peas','Dead peas respire faster','Peas photosynthesise in the dark','The thermometers were broken'],'Respiration occurred in flask A (live peas) but not in flask B (dead peas).',S25+', Q14(e)(iii)'],
+['A quadrat survey: group A took 1 sample, group B took 5. Which is the better survey?',['Group B: more samples give more reliable results','Group A: it was quicker','Both are equally good','Neither, quadrats do not work'],'(Group) B + valid justification.',S24+', Q15(b)'],
+['Is percentage frequency qualitative or quantitative data?',['Quantitative: it is based on numbers','Qualitative: it is a description','Qualitative: it uses plants','Neither'],'Quantitative // (Based on) numbers.',S24+', Q15(d)'],
+['How could students identify unknown plants in a field?',['Use an identification key','Use a pooter','Use a thermometer','Count them'],'(Identification) key.',S24+', Q15(a)'],
+['A quadrat is 0.5 m × 0.5 m. What is its area?',['0.25 m²','1 m²','2 m²','0.5 m²'],'0.25 (m²).',S24+', Q15(e)'],
+['A field is 3500 m². There are on average 2 ragwort plants in every 0.25 m² quadrat. How many ragwort plants are in the field?',['28 000','7 000','1 750','875'],'28 000 (3500 ÷ 0.25 = 14 000 quadrats × 2).',S24+', Q15(f)'],
+['Which is easier to measure accurately: the drop-height of a ball or its bounce-height?',['Drop-height: the ball is not moving when you measure it','Bounce-height: it is smaller','Both are equally easy','Neither can be measured'],'Drop-height + valid explanation.',S23+', Q12(c)'],
+['Which is easier to measure accurately with a metre stick: 0.2 m or 1.6 m?',['1.6 m: the same small error is a smaller fraction of it','0.2 m: it is shorter','Both are the same','Neither'],'1.6 m and valid explanation.',S23+', Q12(d)'],
+['“Green tennis balls bounce higher than orange tennis balls.” Is this a testable hypothesis?',['Yes: you can measure and compare the bounce heights','No: colours cannot be tested','No: it is an opinion','Yes: but only with one ball'],'Yes + valid justification.',S23+', Q12(g)'],
+['What is the unit of force?',['Newton','Joule','Kilogram','Watt'],'Newton.',S23+', Q14(a)'],
+['Name an instrument suitable for measuring a distance of 1 mm.',['Callipers (or a ruler)','Trundle wheel','Measuring tape in km','Balance'],'Callipers / ruler / metre stick.',S23+', Q14(b)'],
+['Which conclusion could a graph of “force to squash bread vs age” NOT support?',['Brown bread is healthier than white bread','White bread gets harder with age','Old white bread is harder to squash than fresh brown bread','The two breads change at different rates'],'Brown bread is healthier: not supported (the graph only measures force).',S23+', Q14(d)'],
+['Two foods were compared using 80 g of each. Why is this a fair comparison?',['The same mass of each food was used','They were both foods','They were bought in the same shop','Protein was measured'],'Same mass or grams / 80 g of each.',S22+', Q14(e)'],
+['Food A has 12 g of protein in an 80 g serving. What is the percentage protein?',['15%','12%','6.7%','67%'],'15 (12 ÷ 80 × 100).',S22+', Q14(g)'],
+['Students measure the length of a pole’s shadow over a year. Which instrument should they use?',['Metre stick or measuring tape','Thermometer','Stopwatch','Balance'],'Metre stick / ruler / measuring tape / trundle wheel.',S22+', Q11(e)'],
+['Group A used a pole to cast a shadow; group B used a student. Which is the better investigation?',['Group A: the pole’s height and position stay the same','Group B: people are more interesting','Both are the same','Neither'],'A + valid explanation (the pole does not move or change height).',S22+', Q11(g)'],
+['Is the e-waste chart from the United Nations a reliable source?',['Yes, if you justify it (e.g. a trusted international organisation)','No, charts are never reliable','Only if it is on social media','Only if it has no numbers'],'Yes / No + valid justification.',S24+', Q10(d)'],
+['Which piece of equipment is used to catch small insects by sucking them into a tube?',['Pooter','Pitfall trap','Net','Quadrat'],'Pooter: place tube over insect, suck through the other tube with gauze.',S23+', Q6(a)'],
+['Name two resources that trees compete for.',['Light and water','Oxygen and nitrogen','Glucose and starch','Heat and sound'],'Sunlight or light // water // nutrients or minerals // space.',S23+', Q6(b)']
+]}
+];
+
+const PICS={};
+const PICQS={};
+
+const GRAPHS={
+bio:[{title:'Respiration in live peas',intro:'Live peas were kept in an insulated flask (Flask A) for 18 hours. Plot the temperature against time.',x:'Time (hours)',y:'Temperature (°C)',xs:[0,3,6,9,12,15,18],ys:[20,22,25,28,32,35,37],xmin:0,xmax:19,ymin:18,ymax:40,step:1,tick:2,tol:1,src:S25+', Q14(e)',
+ follow:[
+ ['Why did the temperature of the live peas go up?',['The peas were respiring and releasing heat energy','The peas were photosynthesising','The flask was heated from outside','The peas were decaying'],'Respiration occurred in flask A (live peas). Respiration releases energy as heat.',S25+', Q14(e)(iii)'],
+ ['Flask B had dead peas and stayed at about 20 °C. What is Flask B?',['The control','The independent variable','The hypothesis','A second experiment on a different topic'],'Flask B (dead peas) shows the temperature rise came from the living peas: no respiration in flask B.',S25+', Q14(e)',1],
+ ['Use your graph: how much did the live peas’ temperature rise in 18 hours?',['17 °C','37 °C','20 °C','12 °C'],'37 − 20 = 17 °C.',S25+', Q14(e)',1]
+ ]}],
+chem:[{title:'Marble chips and acid',intro:'Marble chips reacted with hydrochloric acid on a balance. Plot the mass of carbon dioxide produced against time.',x:'Time (min)',y:'Mass of CO₂ (g)',xs:[0,1,2,3,4,5,6,7,8,9,10],ys:[0,0.8,1.4,2.0,2.4,2.6,2.8,2.9,3.0,3.0,3.0],xmin:0,xmax:10.5,ymin:0,ymax:3.5,step:0.1,tick:0.5,tol:0.1,src:S24+', Q12(d)',
+ follow:[
+ ['Use your graph: at what time was the reaction complete?',['8 minutes','3 minutes','10 minutes','5 minutes'],'8 (mins): the graph levels off at 3.0 g.',S24+', Q12(e)'],
+ ['The experiment is repeated with smaller chips of the same total mass. What would the new graph look like?',['Steeper, levelling off at 3.0 g before 8 min','Less steep, levelling off at 3.0 g after 8 min','Steeper, levelling off at 6.0 g','The same line'],'Steeper // levels off at 3.0 g before 8 min.',S24+', Q12(f)'],
+ ['Why does the reaction slow down over time?',['The acid is being used up','The marble chips get bigger','The balance gets heavier','More acid is added'],'As the reactants (acid) are used up, there are fewer collisions, so the rate falls. The chips were in excess.','Written for this game',1]
+ ]}],
+phys:[{title:'Bouncing ball',intro:'A ball was dropped from different heights and its bounce-height was measured. Plot bounce-height against drop-height.',x:'Drop-height (m)',y:'Bounce-height (m)',xs:[0.5,1.0,1.5,2.0,3.0,4.0,5.0],ys:[0.2,0.4,0.6,0.8,1.2,1.6,2.0],xmin:0,xmax:5.5,ymin:0,ymax:2.2,step:0.1,tick:0.2,tol:0.1,src:S23+', Q12(a)',
+ follow:[
+ ['If the ball was dropped from 10 m, how high would you expect it to bounce?',['4 m','2 m','10 m','20 m'],'4 (the bounce is always 0.4 × the drop-height).',S23+', Q12(b)'],
+ ['What does the straight line through the origin tell you?',['Bounce-height is proportional to drop-height','The ball never bounces','Bounce-height decreases as drop-height increases','There is no pattern'],'A straight line through the origin means the two quantities are proportional.',S23+', Q5(b) (same idea)',1],
+ ['Give one safety precaution for this investigation.',['Keep clear of the area where the ball lands','Wear an apron','Use a Bunsen burner','Wear gloves'],'Valid safety precaution, e.g. stand on a stable surface to drop from a height, keep clear of the ball.',S23+', Q12(e)']
+ ]},
+ {title:'Stretching spring Q',intro:'Weights were hung on a trampoline spring (spring Q). Plot extension against force.',x:'Force (N)',y:'Extension (cm)',xs:[0,0.5,1.0,1.5,2.0,2.5,3.0,3.5],ys:[0,1,2,3,4,5,6,7],xmin:0,xmax:3.75,ymin:0,ymax:8,step:0.5,tick:1,tol:0.25,src:S22+', Q15(d)',
+ follow:[
+ ['Spring Q is 11 cm long with no force. Use your graph: how long is it with a force of 1.25 N?',['13.5 cm','2.5 cm','12.25 cm','14 cm'],'13.5 cm (extension 2.5 cm + 11 cm).',S22+', Q15(f)'],
+ ['Spring P stretched only 0.5 cm per 0.5 N. Which spring stores more energy when stretched by 3 cm?',['P: it needs more force to stretch it the same amount','Q: it stretches more easily','Both store the same','Neither stores energy'],'P + justification (stiffer: more force needed for the same extension).',S22+', Q15(h)'],
+ ['What conclusion does your graph support?',['Extension is proportional to force','Extension decreases as force increases','The spring did not stretch','Force and extension are not related'],'Valid conclusion, e.g. extension is directly proportional to force; spring Q stretches more than spring P.',S22+', Q15(e)']
+ ]}],
+space:[{title:'Distance to the Moon',intro:'The table shows how far the Moon was from Earth on different dates in one month. Plot distance against date.',x:'Date',y:'Distance (× 1000 km)',xs:[8,12,16,20,24,28],ys:[393,404,396,377,368,371],xmin:6,xmax:30,ymin:360,ymax:410,step:1,tick:10,tol:2,src:S24+', Q14(e)-(g)',
+ follow:[
+ ['The Moon was 100% visible on day 20. A total lunar eclipse happened that month. On which date?',['20','8','24','12'],'20 (a lunar eclipse happens at full moon).',S24+', Q14(e)'],
+ ['On which date did moonlight take the least time to reach Earth?',['24: the Moon was closest','12: the Moon was furthest','20: it was a full moon','8: it was a crescent'],'24 // (Moon was) closest to Earth / shortest distance.',S24+', Q14(f)'],
+ ['Does your graph suggest the Moon travels in a perfect circle around Earth?',['No: its distance from Earth is not constant','Yes: the distance never changes','Yes: it is always 384 000 km away','You cannot tell from distances'],'No // distance (from Moon to Earth) is not constant.',S24+', Q14(g)']
+ ]}],
+nos:[{title:'Quadrat survey',intro:'Group B took five quadrat samples in a field. Make a bar chart of the percentage frequency of each plant.',x:'Plant',y:'% frequency',xs:['Daisy','Plantain','Dandelion','Buttercup','Grass'],ys:[60,80,40,80,100],cat:1,ymin:0,ymax:100,step:10,tick:20,tol:5,src:S24+', Q15',
+ follow:[
+ ['Dandelion was found in 2 of the 5 quadrats. What is its % frequency?',['40%','20%','2%','50%'],'40 (%) (2 ÷ 5 × 100).',S24+', Q15(c)'],
+ ['Which plant was found in every quadrat?',['Grass','Daisy','Dandelion','Plantain'],'Grass: 100% frequency means it was in all 5 quadrats.',S24+', Q15',1],
+ ['Why is group B’s survey better than group A’s single quadrat?',['More samples give more reliable, representative results','It took less time','One quadrat shows every plant','Group B used a bigger field'],'(Group) B + valid justification.',S24+', Q15(b)']
+ ]}]
+};
+
+
+const $=id=>document.getElementById(id);
+const MAXH=5,HIT=8;
+let save={};try{save=JSON.parse(localStorage.getItem('jcbb-save')||'{}')}catch(e){}
+const store=()=>{try{localStorage.setItem('jcbb-save',JSON.stringify(save))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S=null;
+
+// graph drawing
+const GW=600,GH=340,GL=70,GR=580,GT=20,GB=280;
+const gx=(g,i)=>g.cat?GL+(i+.5)*(GR-GL)/g.xs.length:GL+(g.xs[i]-g.xmin)/(g.xmax-g.xmin)*(GR-GL);
+const gy=(g,v)=>GB-(v-g.ymin)/(g.ymax-g.ymin)*(GB-GT);
+const fmt=v=>Math.round(v*100)/100;
+function graphSVG(g,user,mode){
+  let s=`<svg viewBox="0 0 ${GW} ${GH}" class="graph" font-family="Nunito"><rect width="${GW}" height="${GH}" fill="#fbfaf4"/>`;
+  for(let v=g.ymin;v<=g.ymax+1e-9;v+=g.step){const y=gy(g,v),maj=Math.abs(Math.round(v/g.tick)*g.tick-v)<1e-9;s+=`<line x1="${GL}" x2="${GR}" y1="${y}" y2="${y}" stroke="${maj?'#c7c3b0':'#ece8da'}" stroke-width="1"/>`;if(maj)s+=`<text x="${GL-8}" y="${y+4}" text-anchor="end" font-size="13" fill="#333">${fmt(v)}</text>`}
+  g.xs.forEach((x,i)=>{const X=gx(g,i);s+=`<line x1="${X}" x2="${X}" y1="${GT}" y2="${GB}" stroke="#e2ddcc"/><text x="${X}" y="${GB+18}" text-anchor="middle" font-size="13" fill="#333">${x}</text>`});
+  if(g.ymin<0)s+=`<line x1="${GL}" x2="${GR}" y1="${gy(g,0)}" y2="${gy(g,0)}" stroke="#333" stroke-width="1.5"/>`;
+  s+=`<line x1="${GL}" y1="${GT}" x2="${GL}" y2="${GB}" stroke="#333" stroke-width="2"/><line x1="${GL}" y1="${GB}" x2="${GR}" y2="${GB}" stroke="#333" stroke-width="2"/>`;
+  s+=`<text x="${(GL+GR)/2}" y="${GH-8}" text-anchor="middle" font-size="15" font-weight="800" fill="#222">${g.x}</text><text transform="translate(18 ${(GT+GB)/2}) rotate(-90)" text-anchor="middle" font-size="15" font-weight="800" fill="#222">${g.y}</text>`;
+  const draw=(vals,col,dash,cls)=>{const pts=vals.map((v,i)=>v==null?null:[gx(g,i),gy(g,v)]);
+    if(g.cat){const w=(GR-GL)/g.xs.length*.55;return pts.map((p,i)=>p?`<rect x="${p[0]-w/2}" y="${Math.min(p[1],gy(g,0))}" width="${w}" height="${Math.abs(gy(g,0)-p[1])}" fill="${cls?cls[i]:col}" fill-opacity="${dash?.25:.8}" stroke="${col}" stroke-width="2" ${dash?'stroke-dasharray="6 4"':''}/>`:'').join('')}
+    const seg=pts.filter(Boolean);let o='';if(seg.length>1)o+=`<polyline points="${seg.map(p=>p.join(',')).join(' ')}" stroke="${col}" stroke-width="2.5" fill="none" ${dash?'stroke-dasharray="6 4"':''}/>`;
+    return o+pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="${dash?5:7}" fill="${cls?cls[i]:col}" stroke="#222" stroke-width="1.5"/>`:'').join('')};
+  if(mode==='true')s+=draw(g.ys,'#e8590c');
+  else if(mode==='result'){const cls=user.map((v,i)=>v!=null&&Math.abs(v-g.ys[i])<=g.tol+1e-9?'#2f9e44':'#e03131');s+=draw(user,'#555',0,cls)+draw(g.ys,'#e8590c',1)}
+  else s+=draw(user,'#1c7ed6');
+  return s+'</svg>';
+}
+
+function deckFor(b){
+  const mc=shuffle(b.qs.concat(PICQS[b.id]||[])).map(q=>({k:'mc',q}));
+  const gs=shuffle(GRAPHS[b.id]||[]);
+  gs.forEach((g,j)=>mc.splice(Math.min(mc.length,2+j*5),0,{k:'plot',g}));
+  return mc;
+}
+
+function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function cqHTML(q,n,picHTML){return `<div class="cq"><span class="src">${n}</span>${picHTML?'<div class="pic">'+picHTML+'</div>':''}<div class="q">${esc(q[0])}</div><ol>${q[1].map((o,k)=>`<li class="${k?'':'ok'}">${esc(o)}${k?'':' ✓'}</li>`).join('')}</ol><div class="ms"><h4>Marking scheme</h4><p>${esc(q[2])}</p><span class="src${q[4]?' guess':''}">Source: ${esc(q[3])}</span></div></div>`}
+function check(){
+  S=null;
+  ['menu','fight','end','board'].forEach(id=>$(id).classList.add('hidden'));$('back').classList.remove('hidden');
+  let h='<div class="intro">Every question in the game, grouped by boss. The answer with a ✓ is the right one (the game shuffles the order). Sources in <span class="guess">orange</span> were written for the game rather than copied from an SEC marking scheme, so they are the ones to double-check.</div>';
+  BOSSES.forEach(b=>{
+    let n=0;h+=`<h2 style="color:${b.color}">${esc(b.topic)}: ${esc(b.name)}</h2>`;
+    b.qs.forEach(q=>h+=cqHTML(q,'Question '+(++n)));
+    (PICQS[b.id]||[]).forEach(q=>h+=cqHTML(q,'Picture question '+(++n),PICS[q[5]]));
+    (GRAPHS[b.id]||[]).forEach(g=>{
+      h+=`<div class="cq"><span class="src">Graph challenge</span><div class="q">${esc(g.title)}: ${esc(g.intro)}</div><div class="scroll plot"><table><tr><th>${esc(g.x)}</th>${g.xs.map(x=>'<td>'+esc(x)+'</td>').join('')}</tr><tr><th>${esc(g.y)}</th>${g.ys.map(y=>'<td>'+y+'</td>').join('')}</tr></table></div><div class="pic">${graphSVG(g,g.ys,'true')}</div><span class="src${g.sc?' guess':''}">Source: ${esc(g.src)}. A point counts as right if it is within ${g.tol} of the correct value.</span></div>`;
+      g.follow.forEach(q=>h+=cqHTML([q[0],q[1],q[2],q[3],q[4]||g.sc],'Graph follow-up '+(++n)));
+    });
+  });
+  $('check').innerHTML=h;$('check').classList.remove('hidden');window.scrollTo(0,0);
+}
+
+function menu(){
+  S=null;$('check').classList.add('hidden');$('board').classList.add('hidden');
+  $('menu').classList.remove('hidden');$('fight').classList.add('hidden');$('end').classList.add('hidden');$('back').classList.add('hidden');
+  if(typeof weakBtn==='function')try{weakBtn()}catch(e){}
+  $('bosses').innerHTML=BOSSES.map((b,i)=>{const r=save[b.id],n=b.qs.length+(PICQS[b.id]||[]).length,ng=(GRAPHS[b.id]||[]).length;return `<button class="card" style="--c:${b.color}" data-i="${i}">${SVG[b.art](b.color)}<h3>${i+1}. ${b.name}</h3><span class="t">${b.topic} · ${n} questions${ng?' · '+ng+' graph'+(ng>1?'s':'')+' to plot':''} · ${b.tag}</span><span class="st" style="color:${r?'var(--good)':'var(--mute)'}">${r?'Defeated · best '+r+'% accuracy':'Not yet defeated'}${(save.scores||{})[b.id]?' · high score '+save.scores[b.id].toLocaleString():''}</span></button>`}).join('');
+}
+
+function start(i){
+  const b=i==='weak'?{id:'weak',name:'The Mistake Mimic',topic:'Weak spots',color:'#ff5a5f',art:'weak',qs:weakList()}:BOSSES[i];
+  if(!b.qs.length)return menu();$('check').classList.add('hidden');$('board').classList.add('hidden');
+  S={i,b,deck:deckFor(b),n:0,hp:100,hearts:MAXH,streak:0,right:0,asked:0,missed:[],answered:false,score:0,best:0,pu:{ff:1,heal:1},hitv:i==='weak'?Math.max(8,Math.ceil(100/b.qs.length)):HIT};shown=0;$('score').textContent='0';
+  document.documentElement.style.setProperty('--boss',b.color);
+  $('menu').classList.add('hidden');$('end').classList.add('hidden');$('fight').classList.remove('hidden');$('back').classList.remove('hidden');
+  $('bname').textContent=b.name;$('qtopic').textContent=b.topic;
+  $('bsvg').innerHTML=SVG[b.art](b.color).replace('<svg','<svg class="boss"');$('bwrap').className='';
+  hud();ask();
+}
+
+function hud(){
+  $('bhp').style.width=Math.max(0,S.hp)+'%';
+  const w=$('bwrap');w.classList.toggle('dmg1',S.hp<=66&&S.hp>33);w.classList.toggle('dmg2',S.hp<=33);w.classList.toggle('low',S.hp<=33);
+  $('hearts').innerHTML=Array.from({length:MAXH},(_,k)=>`<span class="${k<S.hearts?'':'gone'}">♥</span>`).join('');
+  $('combo').textContent=S.streak>=3?'Combo ×'+S.streak:'';
+}
+
+function resetPanels(){$('ms').classList.add('hidden');$('next').classList.add('hidden');$('plot').classList.add('hidden');$('opts').innerHTML='';$('qpic').innerHTML='';$('qpic').classList.add('hidden')}
+
+function ask(){
+  if(S.n>=S.deck.length){S.deck=deckFor(S.b);S.n=0}
+  const it=S.deck[S.n];S.answered=false;resetPanels();S.asked++;
+  $('qcount').textContent=it.k==='plot'?'Graph challenge':'Question '+S.asked;
+  if(it.k==='plot')return plot(it.g);
+  const q=it.q;S.cur=q;S.t0=performance.now();
+  $('qtext').textContent=q[0];
+  const p=q[5];
+  if(p){$('qpic').innerHTML=typeof p==='function'?p():PICS[p];$('qpic').classList.remove('hidden')}
+  const opts=shuffle(q[1].map((t,k)=>({t,ok:k===0})));
+  $('opts').innerHTML=opts.map((o,k)=>`<button class="opt" data-ok="${o.ok?1:0}"><kbd>${k+1}</kbd><span></span></button>`).join('');
+  [...$('opts').children].forEach((el,k)=>el.querySelector('span').textContent=opts[k].t);
+  $('opts').firstElementChild.focus({preventScroll:true});pups();
+}
+
+function plot(g){
+  S.g=g;S.user=g.xs.map(()=>null);S.cur=null;
+  $('qtext').textContent=g.title+': '+g.intro;
+  $('plot').classList.remove('hidden');
+  $('ptable').innerHTML=`<table><tr><th>${g.x}</th>${g.xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>${g.y}</th>${g.ys.map(y=>`<td>${y}</td>`).join('')}</tr></table>`;
+  $('pinputs').innerHTML=g.xs.map((x,i)=>`<label>${x}<input type="number" inputmode="decimal" step="${g.step}" data-i="${i}"></label>`).join('');
+  $('pcheck').disabled=false;
+  redraw();pups();
+}
+function redraw(mode){$('pgraph').innerHTML=graphSVG(S.g,S.user,mode||'edit');$('pcheck').textContent=S.user.every(v=>v!=null)?'Check my graph':'Plot all '+S.g.xs.length+' points ('+S.user.filter(v=>v!=null).length+' done)'}
+function setPoint(i,v){const g=S.g;v=Math.max(g.ymin,Math.min(g.ymax,Math.round(v/g.step)*g.step));S.user[i]=fmt(v);const inp=$('pinputs').querySelector(`[data-i="${i}"]`);if(inp)inp.value=S.user[i];redraw()}
+
+function checkPlot(){
+  if(!S||S.answered||!S.g)return;
+  if(S.user.some(v=>v==null)){pop('Plot every point!','#ffd23f');return}
+  S.answered=true;$('pcheck').disabled=true;
+  const g=S.g,good=S.user.filter((v,i)=>Math.abs(v-g.ys[i])<=g.tol+1e-9).length,n=g.xs.length;
+  redraw('result');
+  const svg=$('bsvg').firstElementChild;
+  if(good*2>=n){const dmg=good*5;S.hp-=dmg;S.right++;hurtBoss(dmg,true);addScore(good*50+(good===n?150:0),good===n?'PERFECT GRAPH':'GRAPH ATTACK')}
+  else{S.hearts--;S.streak=0;S.missed.push([g.title+': plot the graph',0,'Correct values: '+g.xs.map((x,i)=>x+' → '+g.ys[i]).join(', ')]);bossAttack();pop('OUCH -♥','#ff5a5f')}
+  hud();
+  $('mshead').textContent=`${good} of ${n} points correct`+(good===n?'. Perfect graph!':'');
+  $('mstext').textContent='Green points are right, red are off. The orange dashed line is the correct graph. Marking scheme for graphs: label both axes with units, use even scales, plot every point accurately and join them up.';
+  $('mssrc').textContent='Source: '+g.src;$('mssrc').className='src'+(g.sc?' guess':'');
+  $('ms').classList.remove('hidden');
+  S.deck.splice(S.n+1,0,...g.follow.map(q=>({k:'mc',q:[q[0],q[1],q[2],q[3],q[4]||g.sc,()=>graphSVG(g,g.ys,'true')]})));
+  showNext();
+}
+
+function anim(el,c,ms){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);clearTimeout(el['t'+c]);el['t'+c]=setTimeout(()=>el.classList.remove(c),ms)}
+function hurtBoss(dmg,big){
+  const w=$('bwrap');anim(w,'hurt',600);anim($('bhp'),'flashbar',450);if(big)anim($('stage'),'quake',400);
+  const sl=document.createElement('div');sl.className='slash';w.appendChild(sl);setTimeout(()=>sl.remove(),600);
+  if(big){const s2=document.createElement('div');s2.className='slash b';w.appendChild(s2);setTimeout(()=>s2.remove(),700)}
+  const n=big?16:10;for(let k=0;k<n;k++){const p=document.createElement('i');p.className='spark';const a=Math.PI*2*k/n+Math.random()*.4,r=70+Math.random()*70;p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r+'px');p.style.setProperty('--c',k%3?'#ffd23f':(k%2?'#fff':S.b.color));w.appendChild(p);setTimeout(()=>p.remove(),800)}
+  if(S.hp<=0){setTimeout(()=>{w.classList.add('ko');pop('K.O.!','#ffd23f',1)},350)}
+}
+function bossAttack(){anim($('bwrap'),'lunge',550);const st=$('stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash')}
+let shown=0,raf=0;
+function addScore(pts,label){
+  S.score+=pts;const d=document.createElement('div');d.className='float sc';d.textContent='+'+pts+(label?' '+label:'');$('stage').appendChild(d);setTimeout(()=>d.remove(),1000);
+  cancelAnimationFrame(raf);const from=shown,to=S.score,t0=performance.now();
+  const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/600));shown=Math.round(from+(to-from)*k);$('score').textContent=shown.toLocaleString();if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
+}
+function pop(txt,col,big){const d=document.createElement('div');d.className='float'+(big?' big':'');d.textContent=txt;d.style.color=col;$('stage').appendChild(d);setTimeout(()=>d.remove(),1000)}
+
+function answer(btn){
+  if(!S||S.answered||!S.cur)return;S.answered=true;
+  const ok=btn.dataset.ok==='1',q=S.cur;
+  [...$('opts').children].forEach(el=>{el.disabled=true;if(el.dataset.ok==='1')el.classList.add('right')});
+  const svg=$('bsvg').firstElementChild;
+  if(ok){
+    S.right++;S.streak++;const dmg=S.hitv+(S.streak>=3?4:0);markWeak(q,false);S.hp-=dmg;
+    const mult=Math.min(3,1+(S.streak-1)*.5),secs=(performance.now()-S.t0)/1000,fast=secs<10?Math.round(50*(10-secs)/10):0;
+    hurtBoss(dmg,S.streak>=3);addScore(Math.round(100*mult)+fast,S.streak>=3?'COMBO ×'+mult:(fast>25?'FAST!':''));
+  }else{
+    btn.classList.add('wrong');S.streak=0;S.hearts--;S.missed.push(q);markWeak(q,true);
+    bossAttack();pop('OUCH -♥','#ff5a5f');
+  }
+  hud();
+  $('mshead').textContent=ok?'Correct! Marking scheme says':'Not quite. Marking scheme says';
+  $('mstext').textContent=q[2];
+  $('mssrc').textContent='Source: '+q[3];$('mssrc').className='src'+(q[4]?' guess':'');
+  $('ms').classList.remove('hidden');
+  showNext();
+}
+function showNext(){
+  pups();
+  const over=S.hp<=0||S.hearts<=0;
+  $('next').textContent=over?(S.hp<=0?'Finish the boss →':'See results →'):'Next →';
+  $('next').classList.remove('hidden');$('next').focus({preventScroll:true});
+}
+
+function next(){
+  if(!S||!S.answered)return;
+  if(S.hp<=0||S.hearts<=0)return finish();
+  S.n++;ask();
+}
+
+function finish(){
+  const won=S.hp<=0,acc=Math.round(100*S.right/S.asked),b=S.b;
+  if(won&&b.id!=='weak'&&(!save[b.id]||acc>save[b.id])){save[b.id]=acc}
+  const bonus=won?S.hearts*200:0,total=S.score+bonus;save.scores=save.scores||{};const weak=b.id==='weak',prev=weak?0:(save.scores[b.id]||0),isBest=!weak&&total>prev;if(isBest)save.scores[b.id]=total;store();if(isBest)sendScores();
+  $('fight').classList.add('hidden');$('end').classList.remove('hidden');
+  const i=S.i,nxt=typeof i==='number'?BOSSES[i+1]:null;
+  const uniq=[...new Set(S.missed)];
+  $('endbox').innerHTML=`${SVG[b.art](won?'#555a80':b.color)}<h2 style="color:${won?'var(--good)':'var(--bad)'}">${won?'Boss defeated!':'You were defeated'}</h2><p class="score" style="font-size:34px;margin:6px 0">${total.toLocaleString()} points</p><p>${S.right} right out of ${S.asked} · ${acc}% accuracy${won?' · hearts bonus +'+bonus:''}<br>${b.id==='weak'?(weakList().length?weakList().length+' weak spots left to fix':'<b style="color:var(--gold)">All weak spots fixed!</b>'):(isBest?'<b style="color:var(--gold)">New best score!</b>':'Best: '+prev.toLocaleString())}</p><div class="actions"><button class="btn" id="again">${won?'Fight again':'Try again'}</button>${won&&nxt?`<button class="btn" id="nextboss" style="background:${nxt.color}">Next boss: ${nxt.topic} →</button>`:''}<button class="btn alt" id="tomenu">All bosses</button><button class="btn alt" id="copysc">Copy my score</button></div><textarea id="sctext" class="hidden" readonly rows="2" style="width:100%;max-width:520px;font:inherit;margin-top:10px;border-radius:10px;padding:8px;background:#0f1124;color:var(--ink)"></textarea><div class="review" id="rev"></div>`;
+  $('endbox').querySelector('svg').style.cssText='width:100%;max-width:280px;height:180px';
+  const rev=$('rev');
+  if(uniq.length){const h=document.createElement('h3');h.textContent='Revise these';h.style.color='var(--gold)';rev.appendChild(h);
+    uniq.forEach(q=>{const d=document.createElement('div');const t=document.createElement('b');t.textContent=q[0];const p=document.createElement('span');p.textContent=q[2];d.append(t,p);rev.appendChild(d)})}
+  const line=`${pname()||'(no name)'} | ${b.topic}: ${b.name} | ${won?'Defeated':'Lost'} | ${total} points | ${S.right}/${S.asked} right (${acc}%) | ${new Date().toLocaleDateString()}`;
+  $('copysc').onclick=async()=>{const ta=$('sctext');ta.value=line;ta.classList.remove('hidden');ta.select();let ok=false;try{await navigator.clipboard.writeText(line);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}$('copysc').textContent=ok?'Copied! Paste it to your teacher':'Copy the text below'};
+  $('again').onclick=()=>start(i);$('tomenu').onclick=menu;
+  if($('nextboss'))$('nextboss').onclick=()=>start(i+1);
+}
+
+$('bosses').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)start(+c.dataset.i)});
+$('opts').addEventListener('click',e=>{const o=e.target.closest('.opt');if(o)answer(o)});
+$('next').addEventListener('click',next);
+$('back').addEventListener('click',menu);
+$('checkbtn').addEventListener('click',check);
+$('pcheck').addEventListener('click',checkPlot);
+$('pinputs').addEventListener('change',e=>{const t=e.target;if(!S||S.answered||t.value==='')return;setPoint(+t.dataset.i,parseFloat(t.value))});
+$('pgraph').addEventListener('pointerdown',e=>{
+  if(!S||S.answered||!S.g)return;const svg=$('pgraph').querySelector('svg');if(!svg)return;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const g=S.g;let bi=0,bd=1e9;g.xs.forEach((x,i)=>{const d=Math.abs(gx(g,i)-p.x);if(d<bd){bd=d;bi=i}});
+  if(bd>60||p.y<GT-10||p.y>GB+10)return;
+  setPoint(bi,g.ymin+(GB-p.y)/(GB-GT)*(g.ymax-g.ymin));
+});
+document.addEventListener('keydown',e=>{
+  if($('fight').classList.contains('hidden')||!S)return;
+  if(e.target.tagName==='INPUT')return;
+  if(!S.answered&&S.cur&&/^[1-4]$/.test(e.key)){const o=$('opts').children[+e.key-1];if(o){e.preventDefault();answer(o)}}
+  else if(S.answered&&e.key==='Enter'){e.preventDefault();next()}
+});
+// ---------- weak spots ----------
+const ALLQ={};
+BOSSES.forEach(b=>{b.qs.concat(PICQS[b.id]||[]).forEach(q=>ALLQ[q[0]]=q);(GRAPHS[b.id]||[]).forEach(g=>g.follow.forEach(q=>ALLQ[q[0]]=[q[0],q[1],q[2],q[3],q[4]||g.sc,()=>graphSVG(g,g.ys,'true')]))});
+const weakList=()=>Object.keys(save.weak||{}).filter(t=>ALLQ[t]).map(t=>ALLQ[t]);
+function markWeak(q,wrong){save.weak=save.weak||{};if(wrong)save.weak[q[0]]=1;else delete save.weak[q[0]];store()}
+function weakBtn(){const n=weakList().length;$('weakbtn').textContent=n?`Weak-spot mode: fight the ${n} question${n>1?'s':''} you got wrong`:'Weak-spot mode: no mistakes saved yet';$('weakbtn').disabled=!n}
+$('weakbtn').addEventListener('click',()=>start('weak'));
+// ---------- power-ups ----------
+function pups(){if(!S)return;const mc=!!S.cur&&!S.answered;$('pu5050').disabled=!S.pu.ff||!mc;$('puheal').disabled=!S.pu.heal||S.answered||S.hearts>=MAXH;$('pu5050').textContent='50/50'+(S.pu.ff?'':' (used)');$('puheal').textContent='Heal +♥'+(S.pu.heal?'':' (used)')}
+$('pu5050').addEventListener('click',()=>{if(!S||!S.pu.ff||!S.cur||S.answered)return;S.pu.ff=0;shuffle([...$('opts').children].filter(o=>o.dataset.ok!=='1')).slice(0,2).forEach(o=>{o.disabled=true;o.classList.add('gone')});pop('50/50!','#ffd23f');pups()});
+$('puheal').addEventListener('click',()=>{if(!S||!S.pu.heal||S.hearts>=MAXH)return;S.pu.heal=0;S.hearts++;hud();pop('+♥ HEALED','#3ddc84');pups()});
+// ---------- leaderboard ----------
+let DB=null,UID=null,OWNER=false;
+const pname=()=>($('pname').value||'').trim().slice(0,24);
+try{$('pname').value=localStorage.getItem('jcbb-name')||''}catch(e){}
+$('pname').addEventListener('change',()=>{try{localStorage.setItem('jcbb-name',pname())}catch(e){}sendScores()});
+(async()=>{try{
+  if(!window.claude||!window.claude.use)return;
+  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!db||!user)return;
+  DB=db;UID=await user.id();OWNER=(await user.isOwner())||false;
+  if(OWNER)$('lbbtn').classList.remove('hidden');
+  sendScores();
+}catch(e){}})();
+async function sendScores(){
+  if(!DB||!UID)return;const sc=save.scores||{};if(!Object.keys(sc).length)return;
+  const total=BOSSES.reduce((a,b)=>a+(sc[b.id]||0),0);
+  try{await DB.doc('scores/'+UID).set({name:pname()||'Player',scores:sc,total,at:Date.now()})}catch(e){}
+}
+async function board(){
+  S=null;['menu','fight','end','check'].forEach(id=>$(id).classList.add('hidden'));$('back').classList.remove('hidden');
+  const el=$('board');el.classList.remove('hidden');el.innerHTML='<div class="intro">Loading scores…</div>';
+  let rows=[];
+  try{const snap=await DB.collection('scores').get();rows=snap.docs.map(d=>d.data())}catch(e){el.innerHTML='<div class="intro">Could not load the leaderboard. Try again in a moment.</div>';return}
+  rows.sort((a,b)=>(b.total||0)-(a.total||0));
+  const num=v=>typeof v==='number'?v.toLocaleString():'–';
+  el.innerHTML=`<h2 style="color:var(--gold);font-size:30px">Leaderboard</h2><div class="intro">Only you can see this page. Each player's best score for each boss is added up for their total. Scores come in from anyone you've shared the game with who can contribute to it (not people with view-only access).</div>`+
+   (rows.length?`<div class="scroll"><table><tr><th>#</th><th>Player</th><th>Total</th>${BOSSES.map(b=>`<th>${esc(b.topic)}</th>`).join('')}</tr>${rows.map((r,k)=>`<tr><td>${k+1}</td><td>${esc(r.name||'Player')}</td><td class="n">${num(r.total)}</td>${BOSSES.map(b=>`<td>${num((r.scores||{})[b.id])}</td>`).join('')}</tr>`).join('')}</table></div>`:'<div class="intro">No scores yet. Beat a boss and yours will show up here.</div>');
+  window.scrollTo(0,0);
+}
+$('lbbtn').addEventListener('click',board);
+
+menu();
+}
+</script>
+</body>
+</html>
