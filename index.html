@@ -173,7 +173,7 @@ footer{color:var(--mute);font-size:13px;margin-top:20px;text-align:center}
 
 <section id="end" class="hidden"><div class="end" id="endbox"></div></section>
 
-<footer>Questions and answers come from the SEC Junior Cycle Science papers and marking schemes for 2022, 2023, 2024 and 2025, matched to the Junior Cycle Science specification. Graph data is taken from those papers. Boss drawings are made for the game. Sources in orange were written for the game, not copied from a marking scheme.</footer>
+<footer>Questions and answers come from the SEC Junior Cycle Science papers and marking schemes for 2022, 2023, 2024 and 2025, plus the 2026 paper and the SEC sample paper (no marking schemes for those two, so their answers are in orange), matched to the Junior Cycle Science specification. Graph data is taken from those papers. Boss drawings are made for the game. Sources in orange were written for the game, not copied from a marking scheme.</footer>
 </main>
 
 <script>
@@ -423,6 +423,93 @@ nos:[{title:'Quadrat survey',intro:'Group B took five quadrat samples in a field
  ]}]
 };
 
+
+const S26='SEC JC Science 2026 paper. Answer written for the game, as no 2026 marking scheme was uploaded';
+const SSP='SEC JC Science sample paper. Answer written for the game, as no marking scheme was uploaded';
+const addQ=(id,qs)=>BOSSES.find(b=>b.id===id).qs.push(...qs);
+addQ('bio',[
+['What do the arrows in a food web represent?',['The direction in which energy (food) passes','Which animal is bigger','Where animals live','The order animals were discovered'],'Arrows point from the organism eaten to the organism that eats it, showing the flow of energy.',S26+', Q5(b)',1],
+['Which apparatus could be used to capture greenfly in a grassland habitat?',['Pooter','Quadrat','Thermometer','Graduated cylinder'],'Pooter: suck small insects into a container. A quadrat is for sampling plants, not catching animals.',S26+', Q5(e)',1],
+['How does a sperm cell differ in structure from an egg cell?',['A sperm cell has a tail to swim and is much smaller','A sperm cell is much larger','An egg cell has a tail','They have the same structure'],'Sperm: small with a tail for swimming. Egg: large, no tail, with food stores.',S26+', Q12(b)',1],
+['What important genetic structures are found in the nuclei of sperm and egg cells?',['Chromosomes (made of DNA, carrying genes)','Ribosomes','Chloroplasts','Cell walls'],'Chromosomes, made of DNA, which carry the genes.',S26+', Q12(c)',1],
+['In a 28-day menstrual cycle, when does fertilisation usually occur?',['Days 11 to 17','Days 1 to 5','Days 6 to 10','Days 18 to 28'],'Ovulation happens around day 14, so fertilisation is most likely around days 11 to 17.',S26+', Q12(e)',1],
+['Which best describes evolution by natural selection?',['Organisms best adapted to their environment survive and pass on their genes','All organisms survive equally','Organisms change because they want to','The weakest organisms are most likely to reproduce'],'Variation exists; there is competition; those best adapted survive, reproduce and pass on their genes. Over many generations species change.',S26+', Q14(c)(i)',1],
+['When we swallow food, where is it first stored for a few hours while some digestion occurs?',['Stomach','Small intestine','Lungs','Heart'],'Stomach. Glucose and nutrients are then absorbed in the small intestine.',SSP+', Q4',1],
+['Blood travels from the cells back to the heart through which vessels?',['Veins','Arteries','Capillaries only','Lungs'],'Veins carry blood back to the heart. The heart pumps it out through arteries.',SSP+', Q4',1],
+['Where in the female reproductive system is the egg produced?',['Ovary','Womb','Vagina','Testes'],'Ovary.',SSP+', Q7(c)',1],
+['Name one invasive species found in Ireland.',['Japanese knotweed','Oak tree','Robin','Hedgehog'],'Japanese knotweed, American mink, giant rhubarb or New Zealand flatworm (from the article).',SSP+', Q10(a)',1],
+['How did the New Zealand flatworm reach Ireland?',['In the soil of imported plants','It swam across','It was blown by wind','It evolved here'],'It arrived accidentally in the soil of imported plants.',SSP+', Q10(b)',1]
+]);
+addQ('chem',[
+['Hydrogen peroxide decomposes with a catalyst. When is oxygen produced at the fastest rate?',['At the start, where the graph is steepest','At the end, where the graph is flat','In the middle, where it levels off','The rate never changes'],'Stage A: the steepest part of the volume-time graph is the fastest rate.',S26+', Q11(a)',1],
+['The experiment is repeated with LOWER concentration hydrogen peroxide. What happens?',['Less steep, and less oxygen collected in total','Steeper, and more oxygen collected','Exactly the same graph','Steeper, and the same total'],'Lower concentration: fewer collisions so a slower rate (less steep), and less hydrogen peroxide so less oxygen overall.',S26+', Q11(c)',1],
+['Why can oxygen be collected over water in an upturned jar?',['It has a low solubility in water and is less dense than water','It has a high solubility in water','It is more dense than water','It reacts with water'],'Oxygen has a low solubility in water and is less dense than water.',S26+', Q11(d)',1],
+['Why does an increase in temperature increase the rate of a reaction?',['Particles move faster, collide more often, and more collisions have enough energy to react','Particles get bigger','The activation energy rises','There are more reactant particles'],'Higher temperature gives particles more kinetic energy: more collisions, and more of them reach the activation energy.',S26+', Q11(e)',1],
+['What effect does a catalyst have on activation energy?',['It lowers it','It raises it','It has no effect','It makes it zero'],'A catalyst lowers the activation energy, so the reaction is faster.',S26+', Q11(f)(ii)',1],
+['What is meant by the term element?',['A substance made of only one type of atom','A mixture of two substances','Two elements chemically combined','Any solid'],'An element is a substance made up of only one type of atom.',S26+', Q16(a)',1],
+['Which property belongs to a non-metal?',['Brittle','Lustrous (shiny)','Good conductor of heat and electricity','Malleable'],'Metal: lustrous, good conductor. Non-metal: brittle, normally liquid or gas at room temperature.',S26+', Q16(b)',1],
+['Magnesium burns in oxygen. Is the mass of magnesium oxide greater than, equal to or less than the magnesium used?',['Greater: oxygen from the air has combined with the magnesium','Less: some magnesium burned away','Equal: mass is conserved in the solid','It has no mass'],'Greater: the magnesium oxide contains the added oxygen (mass of reactants equals mass of products).',S26+', Q16(c)(ii)',1],
+['Why is burning magnesium a chemical change?',['A new substance (magnesium oxide) is formed','It changes colour only','It can be easily reversed','It melts'],'A new substance is formed and it cannot be easily reversed.',S26+', Q16(c)(i)',1],
+['What is the formula of magnesium oxide?',['MgO','MgO₂','Mg₂O','Mg₂O₃'],'Ratio 1:1, so MgO.',S26+', Q16(d)',1],
+['Magnesium hydroxide treats acid indigestion. What happens to the pH of the stomach contents?',['It increases: the base neutralises some of the acid','It decreases','It stays the same','It becomes 0'],'Increases: magnesium hydroxide is a base and neutralises stomach acid.',S26+', Q16(e)(ii)',1],
+['Which separation technique separates an insoluble solid from a liquid?',['Filtration','Chromatography','Separating funnel','Distillation'],'Filtration. (Two immiscible liquids: separating funnel. Coloured inks: chromatography.)',S26+', Q9',1],
+['Which technique separates a mixture of coloured inks?',['Chromatography','Filtration','Separating funnel','Evaporation'],'Chromatography.',S26+', Q9',1],
+['Which technique separates oil and water?',['A separating funnel','Filtration','Chromatography','Evaporation'],'Separating funnel: the two liquids do not mix and form layers.',S26+', Q9',1],
+['Baking soda is added to citric acid and the test tube cools down. What type of reaction is it?',['Endothermic: it takes in heat','Exothermic: it gives out heat','Neither','Combustion'],'Endothermic: heat is taken in from the surroundings, so it feels cold.',SSP+', Q11(b)',1],
+['Baking soda (a base) is added to citric acid solution. What happens to the pH?',['It increases','It decreases','It stays the same','It drops to 0'],'The base neutralises the acid, so the pH rises towards 7.',SSP+', Q11(c)',1],
+['What is the formula of ammonia (nitrogen and hydrogen)?',['NH₃','NH','N₃H','NH₂'],'Ratio 1:3, so NH₃.',SSP+', Q8(b)',1],
+['What is the formula of magnesium chloride?',['MgCl₂','MgCl','Mg₂Cl','MgCl₃'],'Ratio 1:2, so MgCl₂.',SSP+', Q8(b)',1]
+]);
+addQ('phys',[
+['What form of energy is stored in a stretched spring?',['Potential','Chemical','Sound','Light'],'Potential (elastic) energy.',S26+', Q3(a)',1],
+['A metal disc has a mass of 100 g. g = 9.8 m/s². What is its weight?',['0.98 N','980 N','9.8 N','0.1 N'],'100 g = 0.1 kg. W = m × g = 0.1 × 9.8 = 0.98 N.',S26+', Q3(c)',1],
+['An iron sphere has a volume of 50 cm³ and a mass of 395 g. What is its density?',['7.9 g/cm³','0.13 g/cm³','445 g/cm³','19 750 g/cm³'],'Density = mass ÷ volume = 395 ÷ 50 = 7.9 g/cm³.',S26+', Q6(c)',1],
+['As the volume of a solid iron object increases, what happens to its density?',['It stays the same','It increases','It decreases','It doubles'],'Density is a property of the material, so it stays the same (a horizontal line on the graph).',S26+', Q6(d)',1],
+['Which instrument measures the volume of water displaced from an overflow can?',['Graduated cylinder','Balance','Thermometer','Metre stick'],'Graduated cylinder.',S26+', Q6(a)',1],
+['If a device is described as efficient, this means that…',['It wastes very little energy','It works very quickly','It uses very little energy','It is very cheap'],'It wastes very little energy.',S26+', Q8(c)',1],
+['A filament lamp gives 10 J of light from 100 J. A CFL gives 75 J of light from 100 J. Which is more efficient?',['The CFL: more of the energy becomes light','The filament lamp: it gives more heat','They are the same','Neither is efficient'],'CFL: 75% of the energy is useful light compared to 10% for the filament lamp.',SSP+', Q12(a)',1],
+['A camera uses 0.5 A at 12 V. What power does it use?',['6 W','24 W','0.04 W','12.5 W'],'P = V × I = 12 × 0.5 = 6 W.',SSP+', Q13(f)',1],
+['What does a Newton meter measure?',['Force','Mass','Volume','Time'],'Force, in newtons (N).',SSP+', Q2',1],
+['What is the unit of volume measured with a graduated cylinder?',['cm³ (or ml)','kg','m/s','°C'],'Volume, in cm³ or ml.',SSP+', Q2',1],
+['A solid has a mass of 12 g and a volume of 1.5 cm³. Which material is it? (water 1.0, granite 2.8, basalt 3.0, iron 8.0 g/cm³)',['Iron (8 g/cm³)','Granite','Basalt','Water'],'Density = 12 ÷ 1.5 = 8 g/cm³, so iron.',SSP+', Q16(a)',1]
+]);
+addQ('space',[
+['Which process changes water from a liquid to a gas in the water cycle?',['Evaporation','Condensation','Precipitation','Transpiration'],'Evaporation.',S26+', Q2(a)',1],
+['Which process causes clouds to form?',['Condensation','Evaporation','Precipitation','Transpiration'],'Condensation: water vapour cools and turns back into liquid droplets.',S26+', Q2(b)',1],
+['Water vapour moving out of a plant’s leaves into the air is called…',['Transpiration','Precipitation','Condensation','Respiration'],'Transpiration.',S26+', Q2(d)',1],
+['What is the role of the Sun in the water cycle?',['It heats water so it evaporates (liquid to gas)','It makes clouds condense','It makes rain freeze','It has no role'],'The Sun provides heat energy, causing evaporation (and melting of ice).',S26+', Q2(e)',1],
+['A collection of billions of stars is called a…',['Galaxy','Solar system','Comet','Planet'],'Galaxy.',S26+', Q7(a)',1],
+['The Sun and all the objects which orbit it are called the…',['Solar system','Galaxy','Universe','Comet'],'Solar system.',S26+', Q7(a)',1],
+['Starting at new moon, roughly where is the Moon after about 15 days?',['On the opposite side of Earth: full moon','In the same position','A quarter of the way round','It has disappeared'],'About half a lunar cycle (about 29.5 days) later, the Moon is on the opposite side: full moon.',S26+', Q10(d)',1],
+['The Moon’s distance from Earth varies. What effect does this have on how we see it?',['Its apparent diameter changes','It appears to rotate differently','It changes colour','Nothing'],'An apparent change in the diameter of the Moon.',S26+', Q10(e)',1],
+['Which is a difference between a star and a planet?',['A star gives out its own light; a planet only reflects light','A planet is always bigger','A star orbits a planet','Planets are made of burning gas'],'Star: makes its own light and heat, much larger, at the centre. Planet: reflects light and orbits the star.',S26+', Q13(e)',1],
+['As a planet moves closer to its star, the gravitational force on it…',['Increases','Decreases','Stays the same','Drops to zero'],'As the distance decreases, the gravitational force increases (given in the question).',S26+', Q13(f)',1],
+['Give a hazard of space for humans.',['Extreme temperatures and radiation','Too much oxygen','Strong gravity on the Moon','Too much food'],'Extreme temperatures, radiation, no oxygen, low gravity, isolation, space debris.',S26+', Q4(b)',1],
+['Earth’s density is 5.51 g/cm³, but granite and basalt are only 2.8 to 3.0. What does this suggest?',['Earth is not made only of these rocks: its inside must be denser (like iron)','Earth is made of granite only','Earth is hollow','Earth is a gas giant'],'Earth’s average density is much higher than granite or basalt, so its interior must contain denser material such as iron.',SSP+', Q16(b)',1],
+['Jupiter is huge but has a density of only 1.33 g/cm³. Why is it called a gas giant?',['It is very large but has a low density, so it is mostly gas','It is the hottest planet','It has the most moons','It is made of iron'],'Very large diameter but low density (compared to Earth’s 5.51), so it is mostly gas.',SSP+', Q16(c)',1],
+['What is the difference between a moon and a planet?',['A moon orbits a planet; a planet orbits a star','A moon is always smaller than any planet','A planet makes its own light','There is no difference'],'A moon orbits a planet; a planet orbits a star.',SSP+', Q16(d)',1]
+]);
+addQ('nos',[
+['A student reads a graduated cylinder. Where should their eye be?',['Level with the bottom of the meniscus','Above the cylinder','Below the cylinder','It does not matter'],'Read at eye level with the bottom of the meniscus to avoid parallax error.',S26+', Q6(b)',1],
+['Which instrument could measure time in a toy car investigation?',['Stopwatch','Metre stick','Balance','Thermometer'],'Stopwatch (or timer).',S26+', Q15(a)',1],
+['A species was present in 18 out of 30 quadrats. What is its percentage frequency?',['60%','18%','30%','54%'],'18 ÷ 30 × 100 = 60%.',SSP+', Q14(b)',1],
+['What shape is a quadrat?',['Square','Circle','Triangle','Hexagon'],'A square frame (e.g. 0.5 m × 0.5 m), thrown at random.',SSP+', Q14(b)',1],
+['Why is presenting data on a graph useful?',['It makes patterns and trends easy to see','It makes the data more accurate','It removes the need to repeat','It changes the results'],'Any valid advantage, e.g. trends and patterns are easier to see and compare.',SSP+', Q3(e)',1],
+['Name a piece of equipment used to heat water in the laboratory.',['Bunsen burner (or hot plate)','Graduated cylinder','Pooter','Newton meter'],'Bunsen burner / hot plate / kettle.',SSP+', Q3(a)',1],
+['Which equipment is used to make up 5 g of citric acid in 100 ml of water?',['A balance and a graduated cylinder','A thermometer and stopwatch','A pooter and net','A voltmeter and ammeter'],'Weigh 5 g on a balance, measure 100 ml with a graduated cylinder, and stir until dissolved.',SSP+', Q11(a)',1]
+]);
+GRAPHS.phys.push({title:'Toy car on an uneven surface',intro:'A student measured the speed of a toy car every second for 10 seconds. Plot speed against time.',x:'Time (s)',y:'Speed (m/s)',xs:[0,1,2,3,4,5,6,7,8,9,10],ys:[0,0.1,0.2,0.3,0.4,0.4,0.4,0.4,0.4,0.55,0.7],xmin:0,xmax:10.5,ymin:0,ymax:0.8,step:0.05,tick:0.1,tol:0.05,src:'SEC JC Science 2026 paper, Q15(b)',sc:1,
+ follow:[
+ ['Use your graph: for how many seconds was the car moving at constant speed?',['4 seconds','5 seconds','10 seconds','2 seconds'],'The line is flat at 0.40 m/s from 4 s to 8 s: 4 seconds.',S26+', Q15(c)(i)',1],
+ ['How far did the car travel during that time?',['1.6 m','0.4 m','4 m','0.1 m'],'Distance = speed × time = 0.4 × 4 = 1.6 m.',S26+', Q15(c)(ii)',1],
+ ['What was the car doing between 0 and 4 seconds?',['Accelerating','Moving at constant speed','Stationary','Slowing down'],'The speed rises steadily, so it is accelerating (0.1 m/s²).',S26+', Q15',1]
+ ]});
+GRAPHS.chem.push({title:'Gas produced at 20 °C',intro:'A gas was produced in a reaction at 20 °C. Plot the volume of gas collected against time.',x:'Time (s)',y:'Volume of gas (cm³)',xs:[0,30,60,90,120,150],ys:[0,7,13,17,19,20],xmin:0,xmax:160,ymin:0,ymax:22,step:1,tick:2,tol:1,src:'SEC JC Science sample paper, Q15(d)',sc:1,
+ follow:[
+ ['At 30 °C the same reaction gave 10 cm³ after 30 s (vs 7 cm³ at 20 °C). What can you conclude?',['A higher temperature gives a faster rate of reaction','Temperature has no effect','A higher temperature makes less gas overall','The 20 °C reaction was faster'],'Higher temperature, faster rate (more gas collected early on).',SSP+', Q15(e)',1],
+ ['Both reactions finished at 20 cm³. Why the same total?',['The same amounts of reactants were used, so the same amount of gas forms','Temperature does not affect reactions','The gas escaped','The apparatus was faulty'],'Temperature changes the rate, not the final amount of product, when the same amounts of reactants are used.',SSP+', Q15(e)',1],
+ ['Why was the gas passed through water before its volume was measured?',['To keep the gas at the same (room) temperature, a constant','To dissolve the gas','To make the reaction faster','To change its colour'],'So the gas was always at room temperature when measured: a controlled variable.',SSP+', Q15']
+ ]});
 
 const $=id=>document.getElementById(id);
 const MAXH=5,HIT=8;
